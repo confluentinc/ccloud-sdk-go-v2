@@ -15,7 +15,7 @@
 /*
 Cloud Notifications API
 
-Using Notifications API, you can manage notifications for account, billing and service events. Additionally, you can configure how you are notified for some of the notification types. By default, notifications are sent by email to the organization’s administrator or if using RBAC, a user with the `OrganizationAdmin` role. All other RBAC roles have read-only access to notifications.  For notifications, you should understand the following terms:  **Notification Type**: The type of notification based on the Confluent Cloud event that has occured. These are categorized by Account, Billing and Licensing, Service, and more, and they can be filtered by by severity level. For example, a dedicated cluster shrink failure is a warning-level service notification type.  **Integration**: Describes the configured notification channel for sending a notification event - Email, Microsoft Teams, Slack or a generic Webhook. The default integration is email, and notifications are sent to the organization’s admin or if using RBAC, a user with the `OrganizationAdmin` role.  **Subscription**: Represents the association of a notification type to an integration channel. A customer creates subscriptions for a particular notification type and as a result is notified through the integration channels they have configured for that subscription. By default, notifications are subscribed to an email integration and emails are sent to email addresses for organization admins associated with the account.  You can view the current notification subscriptions and configure additional integrations and subscriptions to those integrations using the REST APIs. For example, you can configure a Slack integration, and then subscribe to this integration for a Kafka cluster shrink failure. You can manage notifications for account, billing and service events with the REST APIs. Additionally you can configure how you are notified for some of the notification types. By default, notifications are sent by email to the organization’s administrator or if using RBAC, a user with the OrganizationAdmin role. All other RBAC roles have read-only access to notifications.
+Using Notifications API, you can manage notifications for account, billing and service events. Additionally, you can configure how you are notified for some of the notification types. By default, notifications are sent by email to the organization’s administrator or if using RBAC, a user with the `OrganizationAdmin` role. All other RBAC roles have read-only access to notifications.  For notifications, you should understand the following terms:  **Notification Type**: The type of notification based on the Confluent Cloud event that has occured. These are categorized by Account, Billing and Licensing, Service, and more, and they can be filtered by by severity level. For example, a dedicated cluster shrink failure is a warning-level service notification type.  **Integration**: Describes the configured notification channel for sending a notification event - Email, Microsoft Teams, Slack, PagerDuty or a generic Webhook. The default integration is email, and notifications are sent to the organization’s admin or if using RBAC, a user with the `OrganizationAdmin` role.  **Subscription**: Represents the association of a notification type to an integration channel. A customer creates subscriptions for a particular notification type and as a result is notified through the integration channels they have configured for that subscription. By default, notifications are subscribed to an email integration and emails are sent to email addresses for organization admins associated with the account.  You can view the current notification subscriptions and configure additional integrations and subscriptions to those integrations using the REST APIs. For example, you can configure a Slack integration, and then subscribe to this integration for a Kafka cluster shrink failure. You can manage notifications for account, billing and service events with the REST APIs. Additionally you can configure how you are notified for some of the notification types. By default, notifications are sent by email to the organization’s administrator or if using RBAC, a user with the OrganizationAdmin role. All other RBAC roles have read-only access to notifications.
 
 API version: 0.1.0
 Contact: engagement-platform@confluent.io
@@ -40,6 +40,67 @@ var (
 )
 
 type IntegrationsNotificationsV1Api interface {
+
+	/*
+			AuthorizeNotificationsV1PagerDutyOAuth Start connecting a PagerDuty account
+
+			[![General Availability](https://img.shields.io/badge/Lifecycle%20Stage-General%20Availability-%2345c6e8)](#section/Versioning/API-Lifecycle-Policy)
+
+		Returns the PagerDuty consent URL. The caller redirects the user's browser to it. The
+		authorization is performed by the authenticated user, so the resulting PagerDuty access is
+		limited to what that user can see in PagerDuty.
+
+
+			 @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+			 @return ApiAuthorizeNotificationsV1PagerDutyOAuthRequest
+	*/
+	AuthorizeNotificationsV1PagerDutyOAuth(ctx _context.Context) ApiAuthorizeNotificationsV1PagerDutyOAuthRequest
+
+	// AuthorizeNotificationsV1PagerDutyOAuthExecute executes the request
+	//  @return InlineResponse200
+	AuthorizeNotificationsV1PagerDutyOAuthExecute(r ApiAuthorizeNotificationsV1PagerDutyOAuthRequest) (InlineResponse200, *_nethttp.Response, error)
+
+	/*
+			CallbackNotificationsV1PagerDutyOAuth Complete connecting a PagerDuty account
+
+			[![General Availability](https://img.shields.io/badge/Lifecycle%20Stage-General%20Availability-%2345c6e8)](#section/Versioning/API-Lifecycle-Policy)
+
+		Relays the parameters PagerDuty appended to the redirect URI. Exchanges the authorization
+		code for an access token, which is returned only as an encrypted, short-lived
+		`oauth_session` value. A denied or failed consent (`error` set) returns a 400. The `state`
+		is bound to the user and organization that called `:authorize`. A `state` issued to a
+		different user or organization, or an expired one, returns a 400.
+
+
+			 @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+			 @return ApiCallbackNotificationsV1PagerDutyOAuthRequest
+	*/
+	CallbackNotificationsV1PagerDutyOAuth(ctx _context.Context) ApiCallbackNotificationsV1PagerDutyOAuthRequest
+
+	// CallbackNotificationsV1PagerDutyOAuthExecute executes the request
+	//  @return InlineResponse2001
+	CallbackNotificationsV1PagerDutyOAuthExecute(r ApiCallbackNotificationsV1PagerDutyOAuthRequest) (InlineResponse2001, *_nethttp.Response, error)
+
+	/*
+			CreateIntegrationNotificationsV1PagerDutyOAuth Create a PagerDuty integration on a connected service
+
+			[![General Availability](https://img.shields.io/badge/Lifecycle%20Stage-General%20Availability-%2345c6e8)](#section/Versioning/API-Lifecycle-Policy)
+
+		Creates an Events API v2 integration on the chosen PagerDuty service as the user who
+		completed the OAuth consent, then stores it as a PagerDuty integration. The integration key
+		is never returned. Each call creates a new integration on the PagerDuty service. The
+		`oauth_session` is bound to the user and organization that completed the callback. A
+		session minted for a different user or organization, or an expired one, returns a 400.
+
+
+			 @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+			 @return ApiCreateIntegrationNotificationsV1PagerDutyOAuthRequest
+	*/
+	CreateIntegrationNotificationsV1PagerDutyOAuth(ctx _context.Context) ApiCreateIntegrationNotificationsV1PagerDutyOAuthRequest
+
+	// CreateIntegrationNotificationsV1PagerDutyOAuthExecute executes the request
+	//  @return NotificationsV1Integration
+	CreateIntegrationNotificationsV1PagerDutyOAuthExecute(r ApiCreateIntegrationNotificationsV1PagerDutyOAuthRequest) (NotificationsV1Integration, *_nethttp.Response, error)
 
 	/*
 			CreateNotificationsV1Integration Create an Integration
@@ -91,11 +152,11 @@ type IntegrationsNotificationsV1Api interface {
 	GetNotificationsV1IntegrationExecute(r ApiGetNotificationsV1IntegrationRequest) (NotificationsV1Integration, *_nethttp.Response, error)
 
 	/*
-			ListNotificationsV1Integrations List of Integrations
+			ListNotificationsV1Integrations Retrieve a list of integrations. Optionally filter by resource and resource type.
 
 			[![General Availability](https://img.shields.io/badge/Lifecycle%20Stage-General%20Availability-%2345c6e8)](#section/Versioning/API-Lifecycle-Policy)
 
-		Retrieve a sorted, filtered, paginated list of all integrations.
+		Make a request to list_by_resource_type an integration.
 
 			 @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 			 @return ApiListNotificationsV1IntegrationsRequest
@@ -107,12 +168,33 @@ type IntegrationsNotificationsV1Api interface {
 	ListNotificationsV1IntegrationsExecute(r ApiListNotificationsV1IntegrationsRequest) (NotificationsV1IntegrationList, *_nethttp.Response, error)
 
 	/*
-			TestNotificationsV1Integration Test a Webhook, Slack or Microsoft Teams integration
+			ListServicesNotificationsV1PagerDutyOAuth List the PagerDuty services the connected user can access
 
 			[![General Availability](https://img.shields.io/badge/Lifecycle%20Stage-General%20Availability-%2345c6e8)](#section/Versioning/API-Lifecycle-Policy)
 
-		Sends a test notification to validate the integration. This is supported only for Webhook, Slack
-		and MsTeams targets
+		Lists PagerDuty services as the user who completed the OAuth consent, so the result is
+		limited to what that user can see in PagerDuty. Requires the `oauth_session` returned by
+		the callback. The `oauth_session` is bound to the user and organization that completed
+		the callback. A session minted for a different user or organization, or an expired one,
+		returns a 400.
+
+
+			 @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+			 @return ApiListServicesNotificationsV1PagerDutyOAuthRequest
+	*/
+	ListServicesNotificationsV1PagerDutyOAuth(ctx _context.Context) ApiListServicesNotificationsV1PagerDutyOAuthRequest
+
+	// ListServicesNotificationsV1PagerDutyOAuthExecute executes the request
+	//  @return InlineResponse2002
+	ListServicesNotificationsV1PagerDutyOAuthExecute(r ApiListServicesNotificationsV1PagerDutyOAuthRequest) (InlineResponse2002, *_nethttp.Response, error)
+
+	/*
+			TestNotificationsV1Integration Test a Webhook, Slack, Microsoft Teams or PagerDuty integration
+
+			[![General Availability](https://img.shields.io/badge/Lifecycle%20Stage-General%20Availability-%2345c6e8)](#section/Versioning/API-Lifecycle-Policy)
+
+		Sends a test notification to validate the integration. This is supported only for Webhook, Slack,
+		MsTeams and PagerDuty targets
 
 
 			 @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
@@ -122,6 +204,30 @@ type IntegrationsNotificationsV1Api interface {
 
 	// TestNotificationsV1IntegrationExecute executes the request
 	TestNotificationsV1IntegrationExecute(r ApiTestNotificationsV1IntegrationRequest) (*_nethttp.Response, error)
+
+	/*
+			UpdateIntegrationNotificationsV1PagerDutyOAuth Point an existing PagerDuty integration at a connected service
+
+			[![General Availability](https://img.shields.io/badge/Lifecycle%20Stage-General%20Availability-%2345c6e8)](#section/Versioning/API-Lifecycle-Policy)
+
+		Creates an Events API v2 integration on the chosen PagerDuty service as the user who
+		completed the OAuth consent, then replaces the stored integration key and region of an
+		existing PagerDuty integration with it. A `display_name` in the request renames the
+		integration in the same write. The integration keeps its ID, description, subscriptions
+		and, unless one is given, its display name. The integration key is never returned. The
+		integration previously used on the PagerDuty side is left in place. The `oauth_session`
+		is bound to the user and organization that completed the callback. A session minted for
+		a different user or organization, or an expired one, returns a 400.
+
+
+			 @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+			 @return ApiUpdateIntegrationNotificationsV1PagerDutyOAuthRequest
+	*/
+	UpdateIntegrationNotificationsV1PagerDutyOAuth(ctx _context.Context) ApiUpdateIntegrationNotificationsV1PagerDutyOAuthRequest
+
+	// UpdateIntegrationNotificationsV1PagerDutyOAuthExecute executes the request
+	//  @return NotificationsV1Integration
+	UpdateIntegrationNotificationsV1PagerDutyOAuthExecute(r ApiUpdateIntegrationNotificationsV1PagerDutyOAuthRequest) (NotificationsV1Integration, *_nethttp.Response, error)
 
 	/*
 			UpdateNotificationsV1Integration Update an Integration
@@ -145,6 +251,479 @@ type IntegrationsNotificationsV1Api interface {
 
 // IntegrationsNotificationsV1ApiService IntegrationsNotificationsV1Api service
 type IntegrationsNotificationsV1ApiService service
+
+type ApiAuthorizeNotificationsV1PagerDutyOAuthRequest struct {
+	ctx        _context.Context
+	ApiService IntegrationsNotificationsV1Api
+}
+
+func (r ApiAuthorizeNotificationsV1PagerDutyOAuthRequest) Execute() (InlineResponse200, *_nethttp.Response, error) {
+	return r.ApiService.AuthorizeNotificationsV1PagerDutyOAuthExecute(r)
+}
+
+/*
+AuthorizeNotificationsV1PagerDutyOAuth Start connecting a PagerDuty account
+
+[![General Availability](https://img.shields.io/badge/Lifecycle%20Stage-General%20Availability-%2345c6e8)](#section/Versioning/API-Lifecycle-Policy)
+
+Returns the PagerDuty consent URL. The caller redirects the user's browser to it. The
+authorization is performed by the authenticated user, so the resulting PagerDuty access is
+limited to what that user can see in PagerDuty.
+
+	@param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return ApiAuthorizeNotificationsV1PagerDutyOAuthRequest
+*/
+func (a *IntegrationsNotificationsV1ApiService) AuthorizeNotificationsV1PagerDutyOAuth(ctx _context.Context) ApiAuthorizeNotificationsV1PagerDutyOAuthRequest {
+	return ApiAuthorizeNotificationsV1PagerDutyOAuthRequest{
+		ApiService: a,
+		ctx:        ctx,
+	}
+}
+
+// Execute executes the request
+//
+//	@return InlineResponse200
+func (a *IntegrationsNotificationsV1ApiService) AuthorizeNotificationsV1PagerDutyOAuthExecute(r ApiAuthorizeNotificationsV1PagerDutyOAuthRequest) (InlineResponse200, *_nethttp.Response, error) {
+	var (
+		localVarHTTPMethod   = _nethttp.MethodPost
+		localVarPostBody     interface{}
+		localVarFormFileName string
+		localVarFileName     string
+		localVarFileBytes    []byte
+		localVarReturnValue  InlineResponse200
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "IntegrationsNotificationsV1ApiService.AuthorizeNotificationsV1PagerDutyOAuth")
+	if err != nil {
+		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/notifications/v1/pagerduty/oauth:authorize"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := _neturl.Values{}
+	localVarFormParams := _neturl.Values{}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v Failure
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v Failure
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v Failure
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v Failure
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiCallbackNotificationsV1PagerDutyOAuthRequest struct {
+	ctx          _context.Context
+	ApiService   IntegrationsNotificationsV1Api
+	inlineObject *InlineObject
+}
+
+func (r ApiCallbackNotificationsV1PagerDutyOAuthRequest) InlineObject(inlineObject InlineObject) ApiCallbackNotificationsV1PagerDutyOAuthRequest {
+	r.inlineObject = &inlineObject
+	return r
+}
+
+func (r ApiCallbackNotificationsV1PagerDutyOAuthRequest) Execute() (InlineResponse2001, *_nethttp.Response, error) {
+	return r.ApiService.CallbackNotificationsV1PagerDutyOAuthExecute(r)
+}
+
+/*
+CallbackNotificationsV1PagerDutyOAuth Complete connecting a PagerDuty account
+
+[![General Availability](https://img.shields.io/badge/Lifecycle%20Stage-General%20Availability-%2345c6e8)](#section/Versioning/API-Lifecycle-Policy)
+
+Relays the parameters PagerDuty appended to the redirect URI. Exchanges the authorization
+code for an access token, which is returned only as an encrypted, short-lived
+`oauth_session` value. A denied or failed consent (`error` set) returns a 400. The `state`
+is bound to the user and organization that called `:authorize`. A `state` issued to a
+different user or organization, or an expired one, returns a 400.
+
+	@param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return ApiCallbackNotificationsV1PagerDutyOAuthRequest
+*/
+func (a *IntegrationsNotificationsV1ApiService) CallbackNotificationsV1PagerDutyOAuth(ctx _context.Context) ApiCallbackNotificationsV1PagerDutyOAuthRequest {
+	return ApiCallbackNotificationsV1PagerDutyOAuthRequest{
+		ApiService: a,
+		ctx:        ctx,
+	}
+}
+
+// Execute executes the request
+//
+//	@return InlineResponse2001
+func (a *IntegrationsNotificationsV1ApiService) CallbackNotificationsV1PagerDutyOAuthExecute(r ApiCallbackNotificationsV1PagerDutyOAuthRequest) (InlineResponse2001, *_nethttp.Response, error) {
+	var (
+		localVarHTTPMethod   = _nethttp.MethodPost
+		localVarPostBody     interface{}
+		localVarFormFileName string
+		localVarFileName     string
+		localVarFileBytes    []byte
+		localVarReturnValue  InlineResponse2001
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "IntegrationsNotificationsV1ApiService.CallbackNotificationsV1PagerDutyOAuth")
+	if err != nil {
+		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/notifications/v1/pagerduty/oauth:callback"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := _neturl.Values{}
+	localVarFormParams := _neturl.Values{}
+	if r.inlineObject == nil {
+		return localVarReturnValue, nil, reportError("inlineObject is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	// body params
+	localVarPostBody = r.inlineObject
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v Failure
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v Failure
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v Failure
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v Failure
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiCreateIntegrationNotificationsV1PagerDutyOAuthRequest struct {
+	ctx           _context.Context
+	ApiService    IntegrationsNotificationsV1Api
+	inlineObject2 *InlineObject2
+}
+
+func (r ApiCreateIntegrationNotificationsV1PagerDutyOAuthRequest) InlineObject2(inlineObject2 InlineObject2) ApiCreateIntegrationNotificationsV1PagerDutyOAuthRequest {
+	r.inlineObject2 = &inlineObject2
+	return r
+}
+
+func (r ApiCreateIntegrationNotificationsV1PagerDutyOAuthRequest) Execute() (NotificationsV1Integration, *_nethttp.Response, error) {
+	return r.ApiService.CreateIntegrationNotificationsV1PagerDutyOAuthExecute(r)
+}
+
+/*
+CreateIntegrationNotificationsV1PagerDutyOAuth Create a PagerDuty integration on a connected service
+
+[![General Availability](https://img.shields.io/badge/Lifecycle%20Stage-General%20Availability-%2345c6e8)](#section/Versioning/API-Lifecycle-Policy)
+
+Creates an Events API v2 integration on the chosen PagerDuty service as the user who
+completed the OAuth consent, then stores it as a PagerDuty integration. The integration key
+is never returned. Each call creates a new integration on the PagerDuty service. The
+`oauth_session` is bound to the user and organization that completed the callback. A
+session minted for a different user or organization, or an expired one, returns a 400.
+
+	@param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return ApiCreateIntegrationNotificationsV1PagerDutyOAuthRequest
+*/
+func (a *IntegrationsNotificationsV1ApiService) CreateIntegrationNotificationsV1PagerDutyOAuth(ctx _context.Context) ApiCreateIntegrationNotificationsV1PagerDutyOAuthRequest {
+	return ApiCreateIntegrationNotificationsV1PagerDutyOAuthRequest{
+		ApiService: a,
+		ctx:        ctx,
+	}
+}
+
+// Execute executes the request
+//
+//	@return NotificationsV1Integration
+func (a *IntegrationsNotificationsV1ApiService) CreateIntegrationNotificationsV1PagerDutyOAuthExecute(r ApiCreateIntegrationNotificationsV1PagerDutyOAuthRequest) (NotificationsV1Integration, *_nethttp.Response, error) {
+	var (
+		localVarHTTPMethod   = _nethttp.MethodPost
+		localVarPostBody     interface{}
+		localVarFormFileName string
+		localVarFileName     string
+		localVarFileBytes    []byte
+		localVarReturnValue  NotificationsV1Integration
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "IntegrationsNotificationsV1ApiService.CreateIntegrationNotificationsV1PagerDutyOAuth")
+	if err != nil {
+		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/notifications/v1/pagerduty/oauth:create-integration"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := _neturl.Values{}
+	localVarFormParams := _neturl.Values{}
+	if r.inlineObject2 == nil {
+		return localVarReturnValue, nil, reportError("inlineObject2 is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	// body params
+	localVarPostBody = r.inlineObject2
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v Failure
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v Failure
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v Failure
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 409 {
+			var v Failure
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v Failure
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
 
 type ApiCreateNotificationsV1IntegrationRequest struct {
 	ctx                        _context.Context
@@ -630,10 +1209,24 @@ func (a *IntegrationsNotificationsV1ApiService) GetNotificationsV1IntegrationExe
 }
 
 type ApiListNotificationsV1IntegrationsRequest struct {
-	ctx        _context.Context
-	ApiService IntegrationsNotificationsV1Api
-	pageSize   *int32
-	pageToken  *string
+	ctx          _context.Context
+	ApiService   IntegrationsNotificationsV1Api
+	resource     *string
+	resourceType *string
+	pageSize     *int32
+	pageToken    *string
+}
+
+// Confluent Cloud resource definition
+func (r ApiListNotificationsV1IntegrationsRequest) Resource(resource string) ApiListNotificationsV1IntegrationsRequest {
+	r.resource = &resource
+	return r
+}
+
+// Confluent Cloud resource type
+func (r ApiListNotificationsV1IntegrationsRequest) ResourceType(resourceType string) ApiListNotificationsV1IntegrationsRequest {
+	r.resourceType = &resourceType
+	return r
 }
 
 // A pagination size for collection requests.
@@ -653,11 +1246,11 @@ func (r ApiListNotificationsV1IntegrationsRequest) Execute() (NotificationsV1Int
 }
 
 /*
-ListNotificationsV1Integrations List of Integrations
+ListNotificationsV1Integrations Retrieve a list of integrations. Optionally filter by resource and resource type.
 
 [![General Availability](https://img.shields.io/badge/Lifecycle%20Stage-General%20Availability-%2345c6e8)](#section/Versioning/API-Lifecycle-Policy)
 
-Retrieve a sorted, filtered, paginated list of all integrations.
+Make a request to list_by_resource_type an integration.
 
 	@param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiListNotificationsV1IntegrationsRequest
@@ -693,6 +1286,12 @@ func (a *IntegrationsNotificationsV1ApiService) ListNotificationsV1IntegrationsE
 	localVarQueryParams := _neturl.Values{}
 	localVarFormParams := _neturl.Values{}
 
+	if r.resource != nil {
+		localVarQueryParams.Add("resource", parameterToString(*r.resource, ""))
+	}
+	if r.resourceType != nil {
+		localVarQueryParams.Add("resource_type", parameterToString(*r.resourceType, ""))
+	}
 	if r.pageSize != nil {
 		localVarQueryParams.Add("page_size", parameterToString(*r.pageSize, ""))
 	}
@@ -768,6 +1367,16 @@ func (a *IntegrationsNotificationsV1ApiService) ListNotificationsV1IntegrationsE
 			newErr.model = v
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v Failure
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
 		if localVarHTTPResponse.StatusCode == 500 {
 			var v Failure
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
@@ -776,6 +1385,165 @@ func (a *IntegrationsNotificationsV1ApiService) ListNotificationsV1IntegrationsE
 				return localVarReturnValue, localVarHTTPResponse, newErr
 			}
 			newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiListServicesNotificationsV1PagerDutyOAuthRequest struct {
+	ctx           _context.Context
+	ApiService    IntegrationsNotificationsV1Api
+	inlineObject1 *InlineObject1
+}
+
+func (r ApiListServicesNotificationsV1PagerDutyOAuthRequest) InlineObject1(inlineObject1 InlineObject1) ApiListServicesNotificationsV1PagerDutyOAuthRequest {
+	r.inlineObject1 = &inlineObject1
+	return r
+}
+
+func (r ApiListServicesNotificationsV1PagerDutyOAuthRequest) Execute() (InlineResponse2002, *_nethttp.Response, error) {
+	return r.ApiService.ListServicesNotificationsV1PagerDutyOAuthExecute(r)
+}
+
+/*
+ListServicesNotificationsV1PagerDutyOAuth List the PagerDuty services the connected user can access
+
+[![General Availability](https://img.shields.io/badge/Lifecycle%20Stage-General%20Availability-%2345c6e8)](#section/Versioning/API-Lifecycle-Policy)
+
+Lists PagerDuty services as the user who completed the OAuth consent, so the result is
+limited to what that user can see in PagerDuty. Requires the `oauth_session` returned by
+the callback. The `oauth_session` is bound to the user and organization that completed
+the callback. A session minted for a different user or organization, or an expired one,
+returns a 400.
+
+	@param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return ApiListServicesNotificationsV1PagerDutyOAuthRequest
+*/
+func (a *IntegrationsNotificationsV1ApiService) ListServicesNotificationsV1PagerDutyOAuth(ctx _context.Context) ApiListServicesNotificationsV1PagerDutyOAuthRequest {
+	return ApiListServicesNotificationsV1PagerDutyOAuthRequest{
+		ApiService: a,
+		ctx:        ctx,
+	}
+}
+
+// Execute executes the request
+//
+//	@return InlineResponse2002
+func (a *IntegrationsNotificationsV1ApiService) ListServicesNotificationsV1PagerDutyOAuthExecute(r ApiListServicesNotificationsV1PagerDutyOAuthRequest) (InlineResponse2002, *_nethttp.Response, error) {
+	var (
+		localVarHTTPMethod   = _nethttp.MethodPost
+		localVarPostBody     interface{}
+		localVarFormFileName string
+		localVarFileName     string
+		localVarFileBytes    []byte
+		localVarReturnValue  InlineResponse2002
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "IntegrationsNotificationsV1ApiService.ListServicesNotificationsV1PagerDutyOAuth")
+	if err != nil {
+		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/notifications/v1/pagerduty/oauth:list-services"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := _neturl.Values{}
+	localVarFormParams := _neturl.Values{}
+	if r.inlineObject1 == nil {
+		return localVarReturnValue, nil, reportError("inlineObject1 is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	// body params
+	localVarPostBody = r.inlineObject1
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v Failure
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v Failure
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v Failure
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v Failure
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		return localVarReturnValue, localVarHTTPResponse, newErr
 	}
@@ -808,12 +1576,12 @@ func (r ApiTestNotificationsV1IntegrationRequest) Execute() (*_nethttp.Response,
 }
 
 /*
-TestNotificationsV1Integration Test a Webhook, Slack or Microsoft Teams integration
+TestNotificationsV1Integration Test a Webhook, Slack, Microsoft Teams or PagerDuty integration
 
 [![General Availability](https://img.shields.io/badge/Lifecycle%20Stage-General%20Availability-%2345c6e8)](#section/Versioning/API-Lifecycle-Policy)
 
-Sends a test notification to validate the integration. This is supported only for Webhook, Slack
-and MsTeams targets
+Sends a test notification to validate the integration. This is supported only for Webhook, Slack,
+MsTeams and PagerDuty targets
 
 	@param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiTestNotificationsV1IntegrationRequest
@@ -940,6 +1708,188 @@ func (a *IntegrationsNotificationsV1ApiService) TestNotificationsV1IntegrationEx
 	}
 
 	return localVarHTTPResponse, nil
+}
+
+type ApiUpdateIntegrationNotificationsV1PagerDutyOAuthRequest struct {
+	ctx           _context.Context
+	ApiService    IntegrationsNotificationsV1Api
+	inlineObject3 *InlineObject3
+}
+
+func (r ApiUpdateIntegrationNotificationsV1PagerDutyOAuthRequest) InlineObject3(inlineObject3 InlineObject3) ApiUpdateIntegrationNotificationsV1PagerDutyOAuthRequest {
+	r.inlineObject3 = &inlineObject3
+	return r
+}
+
+func (r ApiUpdateIntegrationNotificationsV1PagerDutyOAuthRequest) Execute() (NotificationsV1Integration, *_nethttp.Response, error) {
+	return r.ApiService.UpdateIntegrationNotificationsV1PagerDutyOAuthExecute(r)
+}
+
+/*
+UpdateIntegrationNotificationsV1PagerDutyOAuth Point an existing PagerDuty integration at a connected service
+
+[![General Availability](https://img.shields.io/badge/Lifecycle%20Stage-General%20Availability-%2345c6e8)](#section/Versioning/API-Lifecycle-Policy)
+
+Creates an Events API v2 integration on the chosen PagerDuty service as the user who
+completed the OAuth consent, then replaces the stored integration key and region of an
+existing PagerDuty integration with it. A `display_name` in the request renames the
+integration in the same write. The integration keeps its ID, description, subscriptions
+and, unless one is given, its display name. The integration key is never returned. The
+integration previously used on the PagerDuty side is left in place. The `oauth_session`
+is bound to the user and organization that completed the callback. A session minted for
+a different user or organization, or an expired one, returns a 400.
+
+	@param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return ApiUpdateIntegrationNotificationsV1PagerDutyOAuthRequest
+*/
+func (a *IntegrationsNotificationsV1ApiService) UpdateIntegrationNotificationsV1PagerDutyOAuth(ctx _context.Context) ApiUpdateIntegrationNotificationsV1PagerDutyOAuthRequest {
+	return ApiUpdateIntegrationNotificationsV1PagerDutyOAuthRequest{
+		ApiService: a,
+		ctx:        ctx,
+	}
+}
+
+// Execute executes the request
+//
+//	@return NotificationsV1Integration
+func (a *IntegrationsNotificationsV1ApiService) UpdateIntegrationNotificationsV1PagerDutyOAuthExecute(r ApiUpdateIntegrationNotificationsV1PagerDutyOAuthRequest) (NotificationsV1Integration, *_nethttp.Response, error) {
+	var (
+		localVarHTTPMethod   = _nethttp.MethodPost
+		localVarPostBody     interface{}
+		localVarFormFileName string
+		localVarFileName     string
+		localVarFileBytes    []byte
+		localVarReturnValue  NotificationsV1Integration
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "IntegrationsNotificationsV1ApiService.UpdateIntegrationNotificationsV1PagerDutyOAuth")
+	if err != nil {
+		return localVarReturnValue, nil, GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/notifications/v1/pagerduty/oauth:update-integration"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := _neturl.Values{}
+	localVarFormParams := _neturl.Values{}
+	if r.inlineObject3 == nil {
+		return localVarReturnValue, nil, reportError("inlineObject3 is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	// body params
+	localVarPostBody = r.inlineObject3
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, localVarFormFileName, localVarFileName, localVarFileBytes)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := _ioutil.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = _ioutil.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v Failure
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v Failure
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v Failure
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v Failure
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 409 {
+			var v Failure
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v Failure
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
 type ApiUpdateNotificationsV1IntegrationRequest struct {
