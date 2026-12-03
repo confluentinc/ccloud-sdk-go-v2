@@ -24,6 +24,11 @@ Name | Type | Description | Notes
 **CmdWrappers** | Pointer to **[]string** | Process names of wrapper commands found in the invoking process tree, nearest first | [optional] 
 **CiProviders** | Pointer to **[]string** | Normalized CI provider identifiers detected in the environment | [optional] 
 **AgentTables** | Pointer to **string** | Revision identifier of the fingerprint tables used to produce the other agent-detection fields | [optional] 
+**RetryCount** | Pointer to **int32** | How many times the command&#39;s Confluent Cloud API requests were retried, in total: every attempt after a request&#39;s first, whatever caused it, such as an HTTP 429, a 5xx response, or a connection error. 0 when nothing was retried.  Absent from reports sent by CLI versions that predate this attribute, which do not report retries.  | [optional] 
+**RetriesExhausted** | Pointer to **bool** | If at least one of the command&#39;s API requests stopped because it had no retries left, so the CLI gave up on it. When &#x60;retry_count&#x60; is greater than 0 and this is &#x60;false&#x60;, the retries did not run out; the command can still have failed for another reason, which &#x60;error&#x60; reports.  A request cut short because the command was interrupted while it waited to retry, such as on Ctrl-C, does not count as exhausted.  | [optional] 
+**RetryAfterTooLong** | Pointer to **bool** | If at least one of the command&#39;s API requests stopped without retrying because the server&#39;s &#x60;Retry-After&#x60; header, on an HTTP 429 or 503 response, asked for a longer wait than the CLI allows, so the CLI returned the error instead of waiting. Such a request does not count as exhausted.  | [optional] 
+**RetryStatusCode** | Pointer to **int32** | The HTTP status code that last caused a retry of the request described by &#x60;retry_endpoint&#x60;, such as 429 or 503, or the status whose &#x60;Retry-After&#x60; was too long. 0 if that attempt received no response, such as on a connection error.  The request described is the first one that exhausted its retries, or if none did, the first one that stopped on a long &#x60;Retry-After&#x60;, or if none did, the first one that was retried. Omitted when nothing was retried and no request stopped on a long &#x60;Retry-After&#x60;.  | [optional] 
+**RetryEndpoint** | Pointer to **string** | The Confluent Cloud API endpoint of the request that &#x60;retry_status_code&#x60; describes, named by its HTTP method followed by the API group, version, and top-level collection of its path, such as &#x60;GET cmk/v2/clusters&#x60;. Omitted when nothing was retried and no request stopped on a long &#x60;Retry-After&#x60;.  No value taken from the request is reported: path segments after the top-level collection, which hold resource IDs and names, and the query string are dropped. A path that does not start with an API group and version, such as a Schema Registry path, is reported as the method followed by &#x60;other&#x60;.  | [optional] 
 
 ## Methods
 
@@ -543,6 +548,131 @@ SetAgentTables sets AgentTables field to given value.
 `func (o *CliV1Usage) HasAgentTables() bool`
 
 HasAgentTables returns a boolean if a field has been set.
+
+### GetRetryCount
+
+`func (o *CliV1Usage) GetRetryCount() int32`
+
+GetRetryCount returns the RetryCount field if non-nil, zero value otherwise.
+
+### GetRetryCountOk
+
+`func (o *CliV1Usage) GetRetryCountOk() (*int32, bool)`
+
+GetRetryCountOk returns a tuple with the RetryCount field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetRetryCount
+
+`func (o *CliV1Usage) SetRetryCount(v int32)`
+
+SetRetryCount sets RetryCount field to given value.
+
+### HasRetryCount
+
+`func (o *CliV1Usage) HasRetryCount() bool`
+
+HasRetryCount returns a boolean if a field has been set.
+
+### GetRetriesExhausted
+
+`func (o *CliV1Usage) GetRetriesExhausted() bool`
+
+GetRetriesExhausted returns the RetriesExhausted field if non-nil, zero value otherwise.
+
+### GetRetriesExhaustedOk
+
+`func (o *CliV1Usage) GetRetriesExhaustedOk() (*bool, bool)`
+
+GetRetriesExhaustedOk returns a tuple with the RetriesExhausted field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetRetriesExhausted
+
+`func (o *CliV1Usage) SetRetriesExhausted(v bool)`
+
+SetRetriesExhausted sets RetriesExhausted field to given value.
+
+### HasRetriesExhausted
+
+`func (o *CliV1Usage) HasRetriesExhausted() bool`
+
+HasRetriesExhausted returns a boolean if a field has been set.
+
+### GetRetryAfterTooLong
+
+`func (o *CliV1Usage) GetRetryAfterTooLong() bool`
+
+GetRetryAfterTooLong returns the RetryAfterTooLong field if non-nil, zero value otherwise.
+
+### GetRetryAfterTooLongOk
+
+`func (o *CliV1Usage) GetRetryAfterTooLongOk() (*bool, bool)`
+
+GetRetryAfterTooLongOk returns a tuple with the RetryAfterTooLong field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetRetryAfterTooLong
+
+`func (o *CliV1Usage) SetRetryAfterTooLong(v bool)`
+
+SetRetryAfterTooLong sets RetryAfterTooLong field to given value.
+
+### HasRetryAfterTooLong
+
+`func (o *CliV1Usage) HasRetryAfterTooLong() bool`
+
+HasRetryAfterTooLong returns a boolean if a field has been set.
+
+### GetRetryStatusCode
+
+`func (o *CliV1Usage) GetRetryStatusCode() int32`
+
+GetRetryStatusCode returns the RetryStatusCode field if non-nil, zero value otherwise.
+
+### GetRetryStatusCodeOk
+
+`func (o *CliV1Usage) GetRetryStatusCodeOk() (*int32, bool)`
+
+GetRetryStatusCodeOk returns a tuple with the RetryStatusCode field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetRetryStatusCode
+
+`func (o *CliV1Usage) SetRetryStatusCode(v int32)`
+
+SetRetryStatusCode sets RetryStatusCode field to given value.
+
+### HasRetryStatusCode
+
+`func (o *CliV1Usage) HasRetryStatusCode() bool`
+
+HasRetryStatusCode returns a boolean if a field has been set.
+
+### GetRetryEndpoint
+
+`func (o *CliV1Usage) GetRetryEndpoint() string`
+
+GetRetryEndpoint returns the RetryEndpoint field if non-nil, zero value otherwise.
+
+### GetRetryEndpointOk
+
+`func (o *CliV1Usage) GetRetryEndpointOk() (*string, bool)`
+
+GetRetryEndpointOk returns a tuple with the RetryEndpoint field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetRetryEndpoint
+
+`func (o *CliV1Usage) SetRetryEndpoint(v string)`
+
+SetRetryEndpoint sets RetryEndpoint field to given value.
+
+### HasRetryEndpoint
+
+`func (o *CliV1Usage) HasRetryEndpoint() bool`
+
+HasRetryEndpoint returns a boolean if a field has been set.
 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
