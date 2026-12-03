@@ -15,7 +15,7 @@
 /*
 Cloud Notifications API
 
-Using Notifications API, you can manage notifications for account, billing and service events. Additionally, you can configure how you are notified for some of the notification types. By default, notifications are sent by email to the organization’s administrator or if using RBAC, a user with the `OrganizationAdmin` role. All other RBAC roles have read-only access to notifications.  For notifications, you should understand the following terms:  **Notification Type**: The type of notification based on the Confluent Cloud event that has occured. These are categorized by Account, Billing and Licensing, Service, and more, and they can be filtered by by severity level. For example, a dedicated cluster shrink failure is a warning-level service notification type.  **Integration**: Describes the configured notification channel for sending a notification event - Email, Microsoft Teams, Slack or a generic Webhook. The default integration is email, and notifications are sent to the organization’s admin or if using RBAC, a user with the `OrganizationAdmin` role.  **Subscription**: Represents the association of a notification type to an integration channel. A customer creates subscriptions for a particular notification type and as a result is notified through the integration channels they have configured for that subscription. By default, notifications are subscribed to an email integration and emails are sent to email addresses for organization admins associated with the account.  You can view the current notification subscriptions and configure additional integrations and subscriptions to those integrations using the REST APIs. For example, you can configure a Slack integration, and then subscribe to this integration for a Kafka cluster shrink failure. You can manage notifications for account, billing and service events with the REST APIs. Additionally you can configure how you are notified for some of the notification types. By default, notifications are sent by email to the organization’s administrator or if using RBAC, a user with the OrganizationAdmin role. All other RBAC roles have read-only access to notifications.
+Using Notifications API, you can manage notifications for account, billing and service events. Additionally, you can configure how you are notified for some of the notification types. By default, notifications are sent by email to the organization’s administrator or if using RBAC, a user with the `OrganizationAdmin` role. All other RBAC roles have read-only access to notifications.  For notifications, you should understand the following terms:  **Notification Type**: The type of notification based on the Confluent Cloud event that has occured. These are categorized by Account, Billing and Licensing, Service, and more, and they can be filtered by by severity level. For example, a dedicated cluster shrink failure is a warning-level service notification type.  **Integration**: Describes the configured notification channel for sending a notification event - Email, Microsoft Teams, Slack, PagerDuty or a generic Webhook. The default integration is email, and notifications are sent to the organization’s admin or if using RBAC, a user with the `OrganizationAdmin` role.  **Subscription**: Represents the association of a notification type to an integration channel. A customer creates subscriptions for a particular notification type and as a result is notified through the integration channels they have configured for that subscription. By default, notifications are subscribed to an email integration and emails are sent to email addresses for organization admins associated with the account.  You can view the current notification subscriptions and configure additional integrations and subscriptions to those integrations using the REST APIs. For example, you can configure a Slack integration, and then subscribe to this integration for a Kafka cluster shrink failure. You can manage notifications for account, billing and service events with the REST APIs. Additionally you can configure how you are notified for some of the notification types. By default, notifications are sent by email to the organization’s administrator or if using RBAC, a user with the OrganizationAdmin role. All other RBAC roles have read-only access to notifications.
 
 API version: 0.1.0
 Contact: engagement-platform@confluent.io
@@ -91,11 +91,11 @@ type IntegrationsNotificationsV1Api interface {
 	GetNotificationsV1IntegrationExecute(r ApiGetNotificationsV1IntegrationRequest) (NotificationsV1Integration, *_nethttp.Response, error)
 
 	/*
-			ListNotificationsV1Integrations List of Integrations
+			ListNotificationsV1Integrations Retrieve a list of integrations. Optionally filter by resource and resource type.
 
 			[![General Availability](https://img.shields.io/badge/Lifecycle%20Stage-General%20Availability-%2345c6e8)](#section/Versioning/API-Lifecycle-Policy)
 
-		Retrieve a sorted, filtered, paginated list of all integrations.
+		Make a request to list_by_resource_type an integration.
 
 			 @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 			 @return ApiListNotificationsV1IntegrationsRequest
@@ -107,12 +107,12 @@ type IntegrationsNotificationsV1Api interface {
 	ListNotificationsV1IntegrationsExecute(r ApiListNotificationsV1IntegrationsRequest) (NotificationsV1IntegrationList, *_nethttp.Response, error)
 
 	/*
-			TestNotificationsV1Integration Test a Webhook, Slack or Microsoft Teams integration
+			TestNotificationsV1Integration Test a Webhook, Slack, Microsoft Teams or PagerDuty integration
 
 			[![General Availability](https://img.shields.io/badge/Lifecycle%20Stage-General%20Availability-%2345c6e8)](#section/Versioning/API-Lifecycle-Policy)
 
-		Sends a test notification to validate the integration. This is supported only for Webhook, Slack
-		and MsTeams targets
+		Sends a test notification to validate the integration. This is supported only for Webhook, Slack,
+		MsTeams and PagerDuty targets
 
 
 			 @param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
@@ -630,10 +630,24 @@ func (a *IntegrationsNotificationsV1ApiService) GetNotificationsV1IntegrationExe
 }
 
 type ApiListNotificationsV1IntegrationsRequest struct {
-	ctx        _context.Context
-	ApiService IntegrationsNotificationsV1Api
-	pageSize   *int32
-	pageToken  *string
+	ctx          _context.Context
+	ApiService   IntegrationsNotificationsV1Api
+	resource     *string
+	resourceType *string
+	pageSize     *int32
+	pageToken    *string
+}
+
+// Confluent Cloud resource definition
+func (r ApiListNotificationsV1IntegrationsRequest) Resource(resource string) ApiListNotificationsV1IntegrationsRequest {
+	r.resource = &resource
+	return r
+}
+
+// Confluent Cloud resource type
+func (r ApiListNotificationsV1IntegrationsRequest) ResourceType(resourceType string) ApiListNotificationsV1IntegrationsRequest {
+	r.resourceType = &resourceType
+	return r
 }
 
 // A pagination size for collection requests.
@@ -653,11 +667,11 @@ func (r ApiListNotificationsV1IntegrationsRequest) Execute() (NotificationsV1Int
 }
 
 /*
-ListNotificationsV1Integrations List of Integrations
+ListNotificationsV1Integrations Retrieve a list of integrations. Optionally filter by resource and resource type.
 
 [![General Availability](https://img.shields.io/badge/Lifecycle%20Stage-General%20Availability-%2345c6e8)](#section/Versioning/API-Lifecycle-Policy)
 
-Retrieve a sorted, filtered, paginated list of all integrations.
+Make a request to list_by_resource_type an integration.
 
 	@param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiListNotificationsV1IntegrationsRequest
@@ -693,6 +707,12 @@ func (a *IntegrationsNotificationsV1ApiService) ListNotificationsV1IntegrationsE
 	localVarQueryParams := _neturl.Values{}
 	localVarFormParams := _neturl.Values{}
 
+	if r.resource != nil {
+		localVarQueryParams.Add("resource", parameterToString(*r.resource, ""))
+	}
+	if r.resourceType != nil {
+		localVarQueryParams.Add("resource_type", parameterToString(*r.resourceType, ""))
+	}
 	if r.pageSize != nil {
 		localVarQueryParams.Add("page_size", parameterToString(*r.pageSize, ""))
 	}
@@ -768,6 +788,16 @@ func (a *IntegrationsNotificationsV1ApiService) ListNotificationsV1IntegrationsE
 			newErr.model = v
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v Failure
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
 		if localVarHTTPResponse.StatusCode == 500 {
 			var v Failure
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
@@ -808,12 +838,12 @@ func (r ApiTestNotificationsV1IntegrationRequest) Execute() (*_nethttp.Response,
 }
 
 /*
-TestNotificationsV1Integration Test a Webhook, Slack or Microsoft Teams integration
+TestNotificationsV1Integration Test a Webhook, Slack, Microsoft Teams or PagerDuty integration
 
 [![General Availability](https://img.shields.io/badge/Lifecycle%20Stage-General%20Availability-%2345c6e8)](#section/Versioning/API-Lifecycle-Policy)
 
-Sends a test notification to validate the integration. This is supported only for Webhook, Slack
-and MsTeams targets
+Sends a test notification to validate the integration. This is supported only for Webhook, Slack,
+MsTeams and PagerDuty targets
 
 	@param ctx _context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiTestNotificationsV1IntegrationRequest
