@@ -19,7 +19,7 @@ info:
     notification type.
 
     **Integration**: Describes the configured notification channel for sending a notification
-    event - Email, Microsoft Teams, Slack or a generic Webhook. The default integration is email, and
+    event - Email, Microsoft Teams, Slack, PagerDuty or a generic Webhook. The default integration is email, and
     notifications are sent to the organization’s admin or if using RBAC, a user with the `OrganizationAdmin` role.
 
     **Subscription**: Represents the association of a notification type to an integration channel.
@@ -71,8 +71,8 @@ tags:
 
     You can create an `Integration` to specify how we can notify you when we receive an alert/notification for
     a subscription. Please note that you can only perform create, update and delete operations for integrations
-    of type `Webhook`, `Slack` and `MsTeams`. You cannot create, update or delete integrations of type `RoleEmail`
-    and `UserEmail`.
+    of type `Webhook`, `Slack`, `MsTeams` and `PagerDuty`. You cannot create, update or delete integrations of
+    type `RoleEmail` and `UserEmail`.
 
 
     Related guide: [Cloud Notifications](https://docs.confluent.io/cloud/current/monitoring/configure-notifications.html#notifications-for-ccloud).
@@ -1824,9 +1824,34 @@ paths:
       description: |-
         [![General Availability](https://img.shields.io/badge/Lifecycle%20Stage-General%20Availability-%2345c6e8)](#section/Versioning/API-Lifecycle-Policy)
 
-        Retrieve a sorted, filtered, paginated list of all integrations.
+        Make a request to list_by_resource_type an integration.
       operationId: listNotificationsV1Integrations
       parameters:
+      - description: Confluent Cloud resource definition
+        explode: true
+        in: query
+        name: resource
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Confluent Cloud resource type
+        explode: true
+        in: query
+        name: resource_type
+        required: false
+        schema:
+          type: string
+          x-extensible-enum:
+          - ORGANIZATION
+          - ENVIRONMENT
+          - CLUSTER
+          - CONNECTOR
+          - TOPIC
+          - FLINK_COMPUTE_POOL
+          - FLINK_STATEMENT
+          - CONNECTOR__CUSTOM_CONNECTOR
+        style: form
       - description: A pagination size for collection requests.
         explode: true
         in: query
@@ -1854,37 +1879,7 @@ paths:
               schema:
                 allOf:
                 - $ref: '#/components/schemas/notifications.v1.IntegrationList'
-          description: Integration.
-          headers:
-            X-Request-Id:
-              description: The unique identifier for the API request.
-              explode: false
-              schema:
-                type: string
-              style: simple
-            X-RateLimit-Limit:
-              description: The maximum number of requests you're permitted to make
-                per time period.
-              explode: false
-              schema:
-                type: integer
-              style: simple
-            X-RateLimit-Remaining:
-              description: The number of requests remaining in the current rate limit
-                window.
-              explode: false
-              schema:
-                type: integer
-              style: simple
-            X-RateLimit-Reset:
-              description: "The relative time in seconds until the current rate-limit\
-                \ window resets.  \n  \n**Important:** This differs from Github and\
-                \ Twitter's same-named header which uses UTC epoch seconds. We use\
-                \ relative time to avoid client/server time synchronization issues."
-              explode: false
-              schema:
-                type: integer
-              style: simple
+          description: List of Integrations.
         "400":
           content:
             application/json:
@@ -1960,6 +1955,24 @@ paths:
                 type: string
               style: simple
           x-summary: Forbidden
+        "404":
+          content:
+            application/json:
+              example:
+                errors:
+                - id: ed42afdc-f0d5-4c0d-b428-9fc6ed6e279d
+                  status: "404"
+                  title: Not Found
+              schema:
+                $ref: '#/components/schemas/Failure'
+          description: Not Found
+          headers:
+            X-Request-Id:
+              description: The unique identifier for the API request.
+              explode: false
+              schema:
+                type: string
+              style: simple
         "429":
           description: Rate Limit Exceeded
           headers:
@@ -2026,7 +2039,8 @@ paths:
       - confluent-sts-access-token: []
       - confluent_auth:
         - Describe:NotificationIntegration
-      summary: List of Integrations
+      summary: Retrieve a list of integrations. Optionally filter by resource and
+        resource type.
       tags:
       - Integrations (notifications/v1)
       x-codeSamples:
@@ -3523,8 +3537,8 @@ paths:
       description: |
         [![General Availability](https://img.shields.io/badge/Lifecycle%20Stage-General%20Availability-%2345c6e8)](#section/Versioning/API-Lifecycle-Policy)
 
-        Sends a test notification to validate the integration. This is supported only for Webhook, Slack
-        and MsTeams targets
+        Sends a test notification to validate the integration. This is supported only for Webhook, Slack,
+        MsTeams and PagerDuty targets
       operationId: testNotificationsV1Integration
       requestBody:
         content:
@@ -3698,7 +3712,7 @@ paths:
       - confluent-sts-access-token: []
       - confluent_auth:
         - Alter:NotificationIntegration
-      summary: Test a Webhook, Slack or Microsoft Teams integration
+      summary: Test a Webhook, Slack, Microsoft Teams or PagerDuty integration
       tags:
       - Integrations (notifications/v1)
       x-name: notifications.v1.Integration
@@ -3810,6 +3824,1538 @@ paths:
           request.AddHeader("content-type", "application/json");
           request.AddHeader("Authorization", "Basic REPLACE_BASIC_AUTH");
           request.AddParameter("application/json", "{\"display_name\":\"Slack integration\",\"description\":\"A Slack channel integration\",\"target\":{\"kind\":\"Slack\",\"webhook_url\":\"https://hooks.slack.com/services/{id}/{id}/{id}\"}}", ParameterType.RequestBody);
+          IRestResponse response = client.Execute(request);
+  /notifications/v1/pagerduty/oauth:authorize:
+    post:
+      description: |
+        [![General Availability](https://img.shields.io/badge/Lifecycle%20Stage-General%20Availability-%2345c6e8)](#section/Versioning/API-Lifecycle-Policy)
+
+        Returns the PagerDuty consent URL. The caller redirects the user's browser to it. The
+        authorization is performed by the authenticated user, so the resulting PagerDuty access is
+        limited to what that user can see in PagerDuty.
+      operationId: authorizeNotificationsV1PagerDutyOAuth
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/inline_response_200'
+          description: PagerDuty consent URL.
+        "400":
+          content:
+            application/json:
+              example:
+                errors:
+                - id: ed42afdc-f0d5-4c0d-b428-9fc6ed6e279d
+                  status: "400"
+                  code: invalid_filter
+                  title: Invalid Filter
+                  detail: The 'delorean' resource can't be filtered by 'num_doors'
+                  source:
+                    parameter: num_doors
+              schema:
+                $ref: '#/components/schemas/Failure'
+          description: Bad Request
+          headers:
+            X-Request-Id:
+              description: The unique identifier for the API request.
+              explode: false
+              schema:
+                type: string
+              style: simple
+        "401":
+          content:
+            application/json:
+              example:
+                errors:
+                - id: ed42afdc-f0d5-4c0d-b428-9fc6ed6e279d
+                  status: "401"
+                  code: user_unauthenticated
+                  title: Authentication Required
+                  detail: Valid authentication credentials must be provided
+              schema:
+                $ref: '#/components/schemas/Failure'
+          description: The request lacks valid authentication credentials for this
+            resource.
+          headers:
+            X-Request-Id:
+              description: The unique identifier for the API request.
+              explode: false
+              schema:
+                type: string
+              style: simple
+            WWW-Authenticate:
+              description: The unique identifier for the API request.
+              example: Basic error="invalid_key", error_description="The API Key is
+                invalid"
+              explode: false
+              schema:
+                type: string
+              style: simple
+          x-summary: Unauthorized
+        "403":
+          content:
+            application/json:
+              example:
+                errors:
+                - id: ed42afdc-f0d5-4c0d-b428-9fc6ed6e279d
+                  status: "403"
+                  code: user_unauthorized
+                  title: User Access Unauthorized
+                  detail: The user 'mcfly' is not allowed to access the 'delorean'
+                    resource without the 'plutonium' role.
+              schema:
+                $ref: '#/components/schemas/Failure'
+          description: The access credentials were considered insufficient to grant
+            access
+          headers:
+            X-Request-Id:
+              description: The unique identifier for the API request.
+              explode: false
+              schema:
+                type: string
+              style: simple
+          x-summary: Forbidden
+        "429":
+          description: Rate Limit Exceeded
+          headers:
+            X-Request-Id:
+              description: The unique identifier for the API request.
+              explode: false
+              schema:
+                type: string
+              style: simple
+            X-RateLimit-Limit:
+              description: The maximum number of requests you're permitted to make
+                per time period.
+              explode: false
+              schema:
+                type: integer
+              style: simple
+            X-RateLimit-Remaining:
+              description: The number of requests remaining in the current rate limit
+                window.
+              explode: false
+              schema:
+                type: integer
+              style: simple
+            X-RateLimit-Reset:
+              description: "The relative time in seconds until the current rate-limit\
+                \ window resets.  \n  \n**Important:** This differs from Github and\
+                \ Twitter's same-named header which uses UTC epoch seconds. We use\
+                \ relative time to avoid client/server time synchronization issues."
+              explode: false
+              schema:
+                type: integer
+              style: simple
+            Retry-After:
+              description: The number of seconds to wait until the rate limit window
+                resets. Only sent when the rate limit is reached.
+              explode: false
+              schema:
+                type: integer
+              style: simple
+        "500":
+          content:
+            application/json:
+              example:
+                errors:
+                - id: ed42afdc-f0d5-4c0d-b428-9fc6ed6e279d
+                  status: "500"
+                  code: out_of_gas
+                  title: DeLorean Out Of Gas
+                  detail: The DeLorean has run out of gas, but Doc Brown will fill
+                    'er up for you asap
+              schema:
+                $ref: '#/components/schemas/Failure'
+          description: Oops, something went wrong!
+          headers:
+            X-Request-Id:
+              description: The unique identifier for the API request.
+              explode: false
+              schema:
+                type: string
+              style: simple
+      security:
+      - cloud-api-key: []
+      - global-api-key: []
+      - confluent-sts-access-token: []
+      - confluent_auth:
+        - None
+      summary: Start connecting a PagerDuty account
+      tags:
+      - Integrations (notifications/v1)
+      x-name: notifications.v1.Integration
+      x-codeSamples:
+      - lang: Shell
+        source: |-
+          curl --request POST \
+            --url https://api.confluent.cloud/notifications/v1/pagerduty/oauth:authorize \
+            --header 'Authorization: Basic REPLACE_BASIC_AUTH'
+      - lang: Java
+        source: |-
+          OkHttpClient client = new OkHttpClient();
+
+          Request request = new Request.Builder()
+            .url("https://api.confluent.cloud/notifications/v1/pagerduty/oauth:authorize")
+            .post(null)
+            .addHeader("Authorization", "Basic REPLACE_BASIC_AUTH")
+            .build();
+
+          Response response = client.newCall(request).execute();
+      - lang: Go
+        source: "package main\n\nimport (\n\t\"fmt\"\n\t\"net/http\"\n\t\"io/ioutil\"\
+          \n)\n\nfunc main() {\n\n\turl := \"https://api.confluent.cloud/notifications/v1/pagerduty/oauth:authorize\"\
+          \n\n\treq, _ := http.NewRequest(\"POST\", url, nil)\n\n\treq.Header.Add(\"\
+          Authorization\", \"Basic REPLACE_BASIC_AUTH\")\n\n\tres, _ := http.DefaultClient.Do(req)\n\
+          \n\tdefer res.Body.Close()\n\tbody, _ := ioutil.ReadAll(res.Body)\n\n\t\
+          fmt.Println(res)\n\tfmt.Println(string(body))\n\n}"
+      - lang: Python
+        source: |-
+          import http.client
+
+          conn = http.client.HTTPSConnection("api.confluent.cloud")
+
+          headers = { 'Authorization': "Basic REPLACE_BASIC_AUTH" }
+
+          conn.request("POST", "/notifications/v1/pagerduty/oauth:authorize", headers=headers)
+
+          res = conn.getresponse()
+          data = res.read()
+
+          print(data.decode("utf-8"))
+      - lang: Node
+        source: |-
+          const http = require("https");
+
+          const options = {
+            "method": "POST",
+            "hostname": "api.confluent.cloud",
+            "port": null,
+            "path": "/notifications/v1/pagerduty/oauth:authorize",
+            "headers": {
+              "Authorization": "Basic REPLACE_BASIC_AUTH"
+            }
+          };
+
+          const req = http.request(options, function (res) {
+            const chunks = [];
+
+            res.on("data", function (chunk) {
+              chunks.push(chunk);
+            });
+
+            res.on("end", function () {
+              const body = Buffer.concat(chunks);
+              console.log(body.toString());
+            });
+          });
+
+          req.end();
+      - lang: C
+        source: |-
+          CURL *hnd = curl_easy_init();
+
+          curl_easy_setopt(hnd, CURLOPT_CUSTOMREQUEST, "POST");
+          curl_easy_setopt(hnd, CURLOPT_URL, "https://api.confluent.cloud/notifications/v1/pagerduty/oauth:authorize");
+
+          struct curl_slist *headers = NULL;
+          headers = curl_slist_append(headers, "Authorization: Basic REPLACE_BASIC_AUTH");
+          curl_easy_setopt(hnd, CURLOPT_HTTPHEADER, headers);
+
+          CURLcode ret = curl_easy_perform(hnd);
+      - lang: C#
+        source: |-
+          var client = new RestClient("https://api.confluent.cloud/notifications/v1/pagerduty/oauth:authorize");
+          var request = new RestRequest(Method.POST);
+          request.AddHeader("Authorization", "Basic REPLACE_BASIC_AUTH");
+          IRestResponse response = client.Execute(request);
+  /notifications/v1/pagerduty/oauth:callback:
+    post:
+      description: |
+        [![General Availability](https://img.shields.io/badge/Lifecycle%20Stage-General%20Availability-%2345c6e8)](#section/Versioning/API-Lifecycle-Policy)
+
+        Relays the parameters PagerDuty appended to the redirect URI. Exchanges the authorization
+        code for an access token, which is returned only as an encrypted, short-lived
+        `oauth_session` value. A denied or failed consent (`error` set) returns a 400. The `state`
+        is bound to the user and organization that called `:authorize`. A `state` issued to a
+        different user or organization, or an expired one, returns a 400.
+      operationId: callbackNotificationsV1PagerDutyOAuth
+      requestBody:
+        $ref: '#/components/requestBodies/inline_object'
+        content:
+          application/json:
+            schema:
+              properties:
+                state:
+                  description: The `state` value PagerDuty appended to the redirect
+                    URI.
+                  type: string
+                code:
+                  description: |
+                    The authorization code PagerDuty appended to the redirect URI. Required unless
+                    `error` is set.
+                  type: string
+                error:
+                  description: |
+                    The error PagerDuty appended to the redirect URI when the consent was denied or
+                    failed.
+                  type: string
+              required:
+              - state
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/inline_response_200_1'
+          description: Authorization completed.
+        "400":
+          content:
+            application/json:
+              example:
+                errors:
+                - id: ed42afdc-f0d5-4c0d-b428-9fc6ed6e279d
+                  status: "400"
+                  code: invalid_filter
+                  title: Invalid Filter
+                  detail: The 'delorean' resource can't be filtered by 'num_doors'
+                  source:
+                    parameter: num_doors
+              schema:
+                $ref: '#/components/schemas/Failure'
+          description: Bad Request
+          headers:
+            X-Request-Id:
+              description: The unique identifier for the API request.
+              explode: false
+              schema:
+                type: string
+              style: simple
+        "401":
+          content:
+            application/json:
+              example:
+                errors:
+                - id: ed42afdc-f0d5-4c0d-b428-9fc6ed6e279d
+                  status: "401"
+                  code: user_unauthenticated
+                  title: Authentication Required
+                  detail: Valid authentication credentials must be provided
+              schema:
+                $ref: '#/components/schemas/Failure'
+          description: The request lacks valid authentication credentials for this
+            resource.
+          headers:
+            X-Request-Id:
+              description: The unique identifier for the API request.
+              explode: false
+              schema:
+                type: string
+              style: simple
+            WWW-Authenticate:
+              description: The unique identifier for the API request.
+              example: Basic error="invalid_key", error_description="The API Key is
+                invalid"
+              explode: false
+              schema:
+                type: string
+              style: simple
+          x-summary: Unauthorized
+        "403":
+          content:
+            application/json:
+              example:
+                errors:
+                - id: ed42afdc-f0d5-4c0d-b428-9fc6ed6e279d
+                  status: "403"
+                  code: user_unauthorized
+                  title: User Access Unauthorized
+                  detail: The user 'mcfly' is not allowed to access the 'delorean'
+                    resource without the 'plutonium' role.
+              schema:
+                $ref: '#/components/schemas/Failure'
+          description: The access credentials were considered insufficient to grant
+            access
+          headers:
+            X-Request-Id:
+              description: The unique identifier for the API request.
+              explode: false
+              schema:
+                type: string
+              style: simple
+          x-summary: Forbidden
+        "429":
+          description: Rate Limit Exceeded
+          headers:
+            X-Request-Id:
+              description: The unique identifier for the API request.
+              explode: false
+              schema:
+                type: string
+              style: simple
+            X-RateLimit-Limit:
+              description: The maximum number of requests you're permitted to make
+                per time period.
+              explode: false
+              schema:
+                type: integer
+              style: simple
+            X-RateLimit-Remaining:
+              description: The number of requests remaining in the current rate limit
+                window.
+              explode: false
+              schema:
+                type: integer
+              style: simple
+            X-RateLimit-Reset:
+              description: "The relative time in seconds until the current rate-limit\
+                \ window resets.  \n  \n**Important:** This differs from Github and\
+                \ Twitter's same-named header which uses UTC epoch seconds. We use\
+                \ relative time to avoid client/server time synchronization issues."
+              explode: false
+              schema:
+                type: integer
+              style: simple
+            Retry-After:
+              description: The number of seconds to wait until the rate limit window
+                resets. Only sent when the rate limit is reached.
+              explode: false
+              schema:
+                type: integer
+              style: simple
+        "500":
+          content:
+            application/json:
+              example:
+                errors:
+                - id: ed42afdc-f0d5-4c0d-b428-9fc6ed6e279d
+                  status: "500"
+                  code: out_of_gas
+                  title: DeLorean Out Of Gas
+                  detail: The DeLorean has run out of gas, but Doc Brown will fill
+                    'er up for you asap
+              schema:
+                $ref: '#/components/schemas/Failure'
+          description: Oops, something went wrong!
+          headers:
+            X-Request-Id:
+              description: The unique identifier for the API request.
+              explode: false
+              schema:
+                type: string
+              style: simple
+        "502":
+          description: PagerDuty did not return a usable response.
+      security:
+      - cloud-api-key: []
+      - global-api-key: []
+      - confluent-sts-access-token: []
+      - confluent_auth:
+        - None
+      summary: Complete connecting a PagerDuty account
+      tags:
+      - Integrations (notifications/v1)
+      x-name: notifications.v1.Integration
+      x-codeSamples:
+      - lang: Shell
+        source: |-
+          curl --request POST \
+            --url https://api.confluent.cloud/notifications/v1/pagerduty/oauth:callback \
+            --header 'Authorization: Basic REPLACE_BASIC_AUTH' \
+            --header 'content-type: application/json' \
+            --data '{"state":"string","code":"string","error":"string"}'
+      - lang: Java
+        source: |-
+          OkHttpClient client = new OkHttpClient();
+
+          MediaType mediaType = MediaType.parse("application/json");
+          RequestBody body = RequestBody.create(mediaType, "{\"state\":\"string\",\"code\":\"string\",\"error\":\"string\"}");
+          Request request = new Request.Builder()
+            .url("https://api.confluent.cloud/notifications/v1/pagerduty/oauth:callback")
+            .post(body)
+            .addHeader("content-type", "application/json")
+            .addHeader("Authorization", "Basic REPLACE_BASIC_AUTH")
+            .build();
+
+          Response response = client.newCall(request).execute();
+      - lang: Go
+        source: "package main\n\nimport (\n\t\"fmt\"\n\t\"strings\"\n\t\"net/http\"\
+          \n\t\"io/ioutil\"\n)\n\nfunc main() {\n\n\turl := \"https://api.confluent.cloud/notifications/v1/pagerduty/oauth:callback\"\
+          \n\n\tpayload := strings.NewReader(\"{\\\"state\\\":\\\"string\\\",\\\"\
+          code\\\":\\\"string\\\",\\\"error\\\":\\\"string\\\"}\")\n\n\treq, _ :=\
+          \ http.NewRequest(\"POST\", url, payload)\n\n\treq.Header.Add(\"content-type\"\
+          , \"application/json\")\n\treq.Header.Add(\"Authorization\", \"Basic REPLACE_BASIC_AUTH\"\
+          )\n\n\tres, _ := http.DefaultClient.Do(req)\n\n\tdefer res.Body.Close()\n\
+          \tbody, _ := ioutil.ReadAll(res.Body)\n\n\tfmt.Println(res)\n\tfmt.Println(string(body))\n\
+          \n}"
+      - lang: Python
+        source: |-
+          import http.client
+
+          conn = http.client.HTTPSConnection("api.confluent.cloud")
+
+          payload = "{\"state\":\"string\",\"code\":\"string\",\"error\":\"string\"}"
+
+          headers = {
+              'content-type': "application/json",
+              'Authorization': "Basic REPLACE_BASIC_AUTH"
+              }
+
+          conn.request("POST", "/notifications/v1/pagerduty/oauth:callback", payload, headers)
+
+          res = conn.getresponse()
+          data = res.read()
+
+          print(data.decode("utf-8"))
+      - lang: Node
+        source: |-
+          const http = require("https");
+
+          const options = {
+            "method": "POST",
+            "hostname": "api.confluent.cloud",
+            "port": null,
+            "path": "/notifications/v1/pagerduty/oauth:callback",
+            "headers": {
+              "content-type": "application/json",
+              "Authorization": "Basic REPLACE_BASIC_AUTH"
+            }
+          };
+
+          const req = http.request(options, function (res) {
+            const chunks = [];
+
+            res.on("data", function (chunk) {
+              chunks.push(chunk);
+            });
+
+            res.on("end", function () {
+              const body = Buffer.concat(chunks);
+              console.log(body.toString());
+            });
+          });
+
+          req.write(JSON.stringify({state: 'string', code: 'string', error: 'string'}));
+          req.end();
+      - lang: C
+        source: |-
+          CURL *hnd = curl_easy_init();
+
+          curl_easy_setopt(hnd, CURLOPT_CUSTOMREQUEST, "POST");
+          curl_easy_setopt(hnd, CURLOPT_URL, "https://api.confluent.cloud/notifications/v1/pagerduty/oauth:callback");
+
+          struct curl_slist *headers = NULL;
+          headers = curl_slist_append(headers, "content-type: application/json");
+          headers = curl_slist_append(headers, "Authorization: Basic REPLACE_BASIC_AUTH");
+          curl_easy_setopt(hnd, CURLOPT_HTTPHEADER, headers);
+
+          curl_easy_setopt(hnd, CURLOPT_POSTFIELDS, "{\"state\":\"string\",\"code\":\"string\",\"error\":\"string\"}");
+
+          CURLcode ret = curl_easy_perform(hnd);
+      - lang: C#
+        source: |-
+          var client = new RestClient("https://api.confluent.cloud/notifications/v1/pagerduty/oauth:callback");
+          var request = new RestRequest(Method.POST);
+          request.AddHeader("content-type", "application/json");
+          request.AddHeader("Authorization", "Basic REPLACE_BASIC_AUTH");
+          request.AddParameter("application/json", "{\"state\":\"string\",\"code\":\"string\",\"error\":\"string\"}", ParameterType.RequestBody);
+          IRestResponse response = client.Execute(request);
+  /notifications/v1/pagerduty/oauth:list-services:
+    post:
+      description: |
+        [![General Availability](https://img.shields.io/badge/Lifecycle%20Stage-General%20Availability-%2345c6e8)](#section/Versioning/API-Lifecycle-Policy)
+
+        Lists PagerDuty services as the user who completed the OAuth consent, so the result is
+        limited to what that user can see in PagerDuty. Requires the `oauth_session` returned by
+        the callback. The `oauth_session` is bound to the user and organization that completed
+        the callback. A session minted for a different user or organization, or an expired one,
+        returns a 400.
+      operationId: listServicesNotificationsV1PagerDutyOAuth
+      requestBody:
+        $ref: '#/components/requestBodies/inline_object_1'
+        content:
+          application/json:
+            schema:
+              properties:
+                oauth_session:
+                  description: The `oauth_session` returned by the callback.
+                  type: string
+                query:
+                  description: Optional service name filter.
+                  type: string
+                page_size:
+                  default: 50
+                  description: |
+                    Services per page. Ignored when `page_token` is set, since the token keeps
+                    the page size of the first request.
+                  format: int32
+                  maximum: 100
+                  minimum: 1
+                  type: integer
+                page_token:
+                  description: The `next_page_token` from the previous response, to
+                    fetch the next page.
+                  type: string
+              required:
+              - oauth_session
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/inline_response_200_2'
+          description: The services the user can access.
+        "400":
+          content:
+            application/json:
+              example:
+                errors:
+                - id: ed42afdc-f0d5-4c0d-b428-9fc6ed6e279d
+                  status: "400"
+                  code: invalid_filter
+                  title: Invalid Filter
+                  detail: The 'delorean' resource can't be filtered by 'num_doors'
+                  source:
+                    parameter: num_doors
+              schema:
+                $ref: '#/components/schemas/Failure'
+          description: Bad Request
+          headers:
+            X-Request-Id:
+              description: The unique identifier for the API request.
+              explode: false
+              schema:
+                type: string
+              style: simple
+        "401":
+          content:
+            application/json:
+              example:
+                errors:
+                - id: ed42afdc-f0d5-4c0d-b428-9fc6ed6e279d
+                  status: "401"
+                  code: user_unauthenticated
+                  title: Authentication Required
+                  detail: Valid authentication credentials must be provided
+              schema:
+                $ref: '#/components/schemas/Failure'
+          description: The request lacks valid authentication credentials for this
+            resource.
+          headers:
+            X-Request-Id:
+              description: The unique identifier for the API request.
+              explode: false
+              schema:
+                type: string
+              style: simple
+            WWW-Authenticate:
+              description: The unique identifier for the API request.
+              example: Basic error="invalid_key", error_description="The API Key is
+                invalid"
+              explode: false
+              schema:
+                type: string
+              style: simple
+          x-summary: Unauthorized
+        "403":
+          content:
+            application/json:
+              example:
+                errors:
+                - id: ed42afdc-f0d5-4c0d-b428-9fc6ed6e279d
+                  status: "403"
+                  code: user_unauthorized
+                  title: User Access Unauthorized
+                  detail: The user 'mcfly' is not allowed to access the 'delorean'
+                    resource without the 'plutonium' role.
+              schema:
+                $ref: '#/components/schemas/Failure'
+          description: The access credentials were considered insufficient to grant
+            access
+          headers:
+            X-Request-Id:
+              description: The unique identifier for the API request.
+              explode: false
+              schema:
+                type: string
+              style: simple
+          x-summary: Forbidden
+        "429":
+          description: Rate Limit Exceeded
+          headers:
+            X-Request-Id:
+              description: The unique identifier for the API request.
+              explode: false
+              schema:
+                type: string
+              style: simple
+            X-RateLimit-Limit:
+              description: The maximum number of requests you're permitted to make
+                per time period.
+              explode: false
+              schema:
+                type: integer
+              style: simple
+            X-RateLimit-Remaining:
+              description: The number of requests remaining in the current rate limit
+                window.
+              explode: false
+              schema:
+                type: integer
+              style: simple
+            X-RateLimit-Reset:
+              description: "The relative time in seconds until the current rate-limit\
+                \ window resets.  \n  \n**Important:** This differs from Github and\
+                \ Twitter's same-named header which uses UTC epoch seconds. We use\
+                \ relative time to avoid client/server time synchronization issues."
+              explode: false
+              schema:
+                type: integer
+              style: simple
+            Retry-After:
+              description: The number of seconds to wait until the rate limit window
+                resets. Only sent when the rate limit is reached.
+              explode: false
+              schema:
+                type: integer
+              style: simple
+        "500":
+          content:
+            application/json:
+              example:
+                errors:
+                - id: ed42afdc-f0d5-4c0d-b428-9fc6ed6e279d
+                  status: "500"
+                  code: out_of_gas
+                  title: DeLorean Out Of Gas
+                  detail: The DeLorean has run out of gas, but Doc Brown will fill
+                    'er up for you asap
+              schema:
+                $ref: '#/components/schemas/Failure'
+          description: Oops, something went wrong!
+          headers:
+            X-Request-Id:
+              description: The unique identifier for the API request.
+              explode: false
+              schema:
+                type: string
+              style: simple
+        "502":
+          description: PagerDuty did not return a usable response.
+      security:
+      - cloud-api-key: []
+      - global-api-key: []
+      - confluent-sts-access-token: []
+      - confluent_auth:
+        - None
+      summary: List the PagerDuty services the connected user can access
+      tags:
+      - Integrations (notifications/v1)
+      x-name: notifications.v1.Integration
+      x-codeSamples:
+      - lang: Shell
+        source: |-
+          curl --request POST \
+            --url https://api.confluent.cloud/notifications/v1/pagerduty/oauth:list-services \
+            --header 'Authorization: Basic REPLACE_BASIC_AUTH' \
+            --header 'content-type: application/json' \
+            --data '{"oauth_session":"string","query":"string","page_size":50,"page_token":"string"}'
+      - lang: Java
+        source: |-
+          OkHttpClient client = new OkHttpClient();
+
+          MediaType mediaType = MediaType.parse("application/json");
+          RequestBody body = RequestBody.create(mediaType, "{\"oauth_session\":\"string\",\"query\":\"string\",\"page_size\":50,\"page_token\":\"string\"}");
+          Request request = new Request.Builder()
+            .url("https://api.confluent.cloud/notifications/v1/pagerduty/oauth:list-services")
+            .post(body)
+            .addHeader("content-type", "application/json")
+            .addHeader("Authorization", "Basic REPLACE_BASIC_AUTH")
+            .build();
+
+          Response response = client.newCall(request).execute();
+      - lang: Go
+        source: "package main\n\nimport (\n\t\"fmt\"\n\t\"strings\"\n\t\"net/http\"\
+          \n\t\"io/ioutil\"\n)\n\nfunc main() {\n\n\turl := \"https://api.confluent.cloud/notifications/v1/pagerduty/oauth:list-services\"\
+          \n\n\tpayload := strings.NewReader(\"{\\\"oauth_session\\\":\\\"string\\\
+          \",\\\"query\\\":\\\"string\\\",\\\"page_size\\\":50,\\\"page_token\\\"\
+          :\\\"string\\\"}\")\n\n\treq, _ := http.NewRequest(\"POST\", url, payload)\n\
+          \n\treq.Header.Add(\"content-type\", \"application/json\")\n\treq.Header.Add(\"\
+          Authorization\", \"Basic REPLACE_BASIC_AUTH\")\n\n\tres, _ := http.DefaultClient.Do(req)\n\
+          \n\tdefer res.Body.Close()\n\tbody, _ := ioutil.ReadAll(res.Body)\n\n\t\
+          fmt.Println(res)\n\tfmt.Println(string(body))\n\n}"
+      - lang: Python
+        source: |-
+          import http.client
+
+          conn = http.client.HTTPSConnection("api.confluent.cloud")
+
+          payload = "{\"oauth_session\":\"string\",\"query\":\"string\",\"page_size\":50,\"page_token\":\"string\"}"
+
+          headers = {
+              'content-type': "application/json",
+              'Authorization': "Basic REPLACE_BASIC_AUTH"
+              }
+
+          conn.request("POST", "/notifications/v1/pagerduty/oauth:list-services", payload, headers)
+
+          res = conn.getresponse()
+          data = res.read()
+
+          print(data.decode("utf-8"))
+      - lang: Node
+        source: |-
+          const http = require("https");
+
+          const options = {
+            "method": "POST",
+            "hostname": "api.confluent.cloud",
+            "port": null,
+            "path": "/notifications/v1/pagerduty/oauth:list-services",
+            "headers": {
+              "content-type": "application/json",
+              "Authorization": "Basic REPLACE_BASIC_AUTH"
+            }
+          };
+
+          const req = http.request(options, function (res) {
+            const chunks = [];
+
+            res.on("data", function (chunk) {
+              chunks.push(chunk);
+            });
+
+            res.on("end", function () {
+              const body = Buffer.concat(chunks);
+              console.log(body.toString());
+            });
+          });
+
+          req.write(JSON.stringify({oauth_session: 'string', query: 'string', page_size: 50, page_token: 'string'}));
+          req.end();
+      - lang: C
+        source: |-
+          CURL *hnd = curl_easy_init();
+
+          curl_easy_setopt(hnd, CURLOPT_CUSTOMREQUEST, "POST");
+          curl_easy_setopt(hnd, CURLOPT_URL, "https://api.confluent.cloud/notifications/v1/pagerduty/oauth:list-services");
+
+          struct curl_slist *headers = NULL;
+          headers = curl_slist_append(headers, "content-type: application/json");
+          headers = curl_slist_append(headers, "Authorization: Basic REPLACE_BASIC_AUTH");
+          curl_easy_setopt(hnd, CURLOPT_HTTPHEADER, headers);
+
+          curl_easy_setopt(hnd, CURLOPT_POSTFIELDS, "{\"oauth_session\":\"string\",\"query\":\"string\",\"page_size\":50,\"page_token\":\"string\"}");
+
+          CURLcode ret = curl_easy_perform(hnd);
+      - lang: C#
+        source: |-
+          var client = new RestClient("https://api.confluent.cloud/notifications/v1/pagerduty/oauth:list-services");
+          var request = new RestRequest(Method.POST);
+          request.AddHeader("content-type", "application/json");
+          request.AddHeader("Authorization", "Basic REPLACE_BASIC_AUTH");
+          request.AddParameter("application/json", "{\"oauth_session\":\"string\",\"query\":\"string\",\"page_size\":50,\"page_token\":\"string\"}", ParameterType.RequestBody);
+          IRestResponse response = client.Execute(request);
+  /notifications/v1/pagerduty/oauth:create-integration:
+    post:
+      description: |
+        [![General Availability](https://img.shields.io/badge/Lifecycle%20Stage-General%20Availability-%2345c6e8)](#section/Versioning/API-Lifecycle-Policy)
+
+        Creates an Events API v2 integration on the chosen PagerDuty service as the user who
+        completed the OAuth consent, then stores it as a PagerDuty integration. The integration key
+        is never returned. Each call creates a new integration on the PagerDuty service. The
+        `oauth_session` is bound to the user and organization that completed the callback. A
+        session minted for a different user or organization, or an expired one, returns a 400.
+      operationId: createIntegrationNotificationsV1PagerDutyOAuth
+      requestBody:
+        $ref: '#/components/requestBodies/inline_object_2'
+        content:
+          application/json:
+            schema:
+              properties:
+                oauth_session:
+                  description: The `oauth_session` returned by the callback.
+                  type: string
+                service_id:
+                  description: ID of the PagerDuty service to add the integration
+                    to, from `:list-services`.
+                  maxLength: 255
+                  type: string
+                display_name:
+                  maxLength: 64
+                  minLength: 1
+                  type: string
+                description:
+                  maxLength: 128
+                  type: string
+              required:
+              - display_name
+              - oauth_session
+              - service_id
+              type: object
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/notifications.v1.Integration'
+          description: The created integration.
+          headers:
+            Location:
+              description: Integration resource uri
+              explode: false
+              schema:
+                example: https://api.confluent.cloud/notifications/v1/integrations/{id}
+                format: uri
+                type: string
+              style: simple
+        "400":
+          content:
+            application/json:
+              example:
+                errors:
+                - id: ed42afdc-f0d5-4c0d-b428-9fc6ed6e279d
+                  status: "400"
+                  code: invalid_filter
+                  title: Invalid Filter
+                  detail: The 'delorean' resource can't be filtered by 'num_doors'
+                  source:
+                    parameter: num_doors
+              schema:
+                $ref: '#/components/schemas/Failure'
+          description: Bad Request
+          headers:
+            X-Request-Id:
+              description: The unique identifier for the API request.
+              explode: false
+              schema:
+                type: string
+              style: simple
+        "401":
+          content:
+            application/json:
+              example:
+                errors:
+                - id: ed42afdc-f0d5-4c0d-b428-9fc6ed6e279d
+                  status: "401"
+                  code: user_unauthenticated
+                  title: Authentication Required
+                  detail: Valid authentication credentials must be provided
+              schema:
+                $ref: '#/components/schemas/Failure'
+          description: The request lacks valid authentication credentials for this
+            resource.
+          headers:
+            X-Request-Id:
+              description: The unique identifier for the API request.
+              explode: false
+              schema:
+                type: string
+              style: simple
+            WWW-Authenticate:
+              description: The unique identifier for the API request.
+              example: Basic error="invalid_key", error_description="The API Key is
+                invalid"
+              explode: false
+              schema:
+                type: string
+              style: simple
+          x-summary: Unauthorized
+        "403":
+          content:
+            application/json:
+              example:
+                errors:
+                - id: ed42afdc-f0d5-4c0d-b428-9fc6ed6e279d
+                  status: "403"
+                  code: user_unauthorized
+                  title: User Access Unauthorized
+                  detail: The user 'mcfly' is not allowed to access the 'delorean'
+                    resource without the 'plutonium' role.
+              schema:
+                $ref: '#/components/schemas/Failure'
+          description: The access credentials were considered insufficient to grant
+            access
+          headers:
+            X-Request-Id:
+              description: The unique identifier for the API request.
+              explode: false
+              schema:
+                type: string
+              style: simple
+          x-summary: Forbidden
+        "409":
+          content:
+            application/json:
+              example:
+                errors:
+                - id: ed42afdc-f0d5-4c0d-b428-9fc6ed6e279d
+                  status: "409"
+                  code: resource_already_exists
+                  title: Resource Already exists
+                  detail: The entitlement '91e3e86f-fca6-4f14-98f5-a48e64113ce2' already
+                    exists.
+              schema:
+                $ref: '#/components/schemas/Failure'
+          description: The request is in conflict with the current server state
+          headers:
+            X-Request-Id:
+              description: The unique identifier for the API request.
+              explode: false
+              schema:
+                type: string
+              style: simple
+            Location:
+              description: Resource URI of conflicting resource
+              explode: false
+              schema:
+                example: https://api.confluent.cloud/{object}/{id}
+                format: uri
+                type: string
+              style: simple
+          x-summary: Conflict
+        "429":
+          description: Rate Limit Exceeded
+          headers:
+            X-Request-Id:
+              description: The unique identifier for the API request.
+              explode: false
+              schema:
+                type: string
+              style: simple
+            X-RateLimit-Limit:
+              description: The maximum number of requests you're permitted to make
+                per time period.
+              explode: false
+              schema:
+                type: integer
+              style: simple
+            X-RateLimit-Remaining:
+              description: The number of requests remaining in the current rate limit
+                window.
+              explode: false
+              schema:
+                type: integer
+              style: simple
+            X-RateLimit-Reset:
+              description: "The relative time in seconds until the current rate-limit\
+                \ window resets.  \n  \n**Important:** This differs from Github and\
+                \ Twitter's same-named header which uses UTC epoch seconds. We use\
+                \ relative time to avoid client/server time synchronization issues."
+              explode: false
+              schema:
+                type: integer
+              style: simple
+            Retry-After:
+              description: The number of seconds to wait until the rate limit window
+                resets. Only sent when the rate limit is reached.
+              explode: false
+              schema:
+                type: integer
+              style: simple
+        "500":
+          content:
+            application/json:
+              example:
+                errors:
+                - id: ed42afdc-f0d5-4c0d-b428-9fc6ed6e279d
+                  status: "500"
+                  code: out_of_gas
+                  title: DeLorean Out Of Gas
+                  detail: The DeLorean has run out of gas, but Doc Brown will fill
+                    'er up for you asap
+              schema:
+                $ref: '#/components/schemas/Failure'
+          description: Oops, something went wrong!
+          headers:
+            X-Request-Id:
+              description: The unique identifier for the API request.
+              explode: false
+              schema:
+                type: string
+              style: simple
+        "502":
+          description: PagerDuty did not return a usable response.
+      security:
+      - cloud-api-key: []
+      - global-api-key: []
+      - confluent-sts-access-token: []
+      - confluent_auth:
+        - Create:NotificationIntegration
+      summary: Create a PagerDuty integration on a connected service
+      tags:
+      - Integrations (notifications/v1)
+      x-name: notifications.v1.Integration
+      x-codeSamples:
+      - lang: Shell
+        source: |-
+          curl --request POST \
+            --url https://api.confluent.cloud/notifications/v1/pagerduty/oauth:create-integration \
+            --header 'Authorization: Basic REPLACE_BASIC_AUTH' \
+            --header 'content-type: application/json' \
+            --data '{"oauth_session":"string","service_id":"string","display_name":"string","description":"string"}'
+      - lang: Java
+        source: |-
+          OkHttpClient client = new OkHttpClient();
+
+          MediaType mediaType = MediaType.parse("application/json");
+          RequestBody body = RequestBody.create(mediaType, "{\"oauth_session\":\"string\",\"service_id\":\"string\",\"display_name\":\"string\",\"description\":\"string\"}");
+          Request request = new Request.Builder()
+            .url("https://api.confluent.cloud/notifications/v1/pagerduty/oauth:create-integration")
+            .post(body)
+            .addHeader("content-type", "application/json")
+            .addHeader("Authorization", "Basic REPLACE_BASIC_AUTH")
+            .build();
+
+          Response response = client.newCall(request).execute();
+      - lang: Go
+        source: "package main\n\nimport (\n\t\"fmt\"\n\t\"strings\"\n\t\"net/http\"\
+          \n\t\"io/ioutil\"\n)\n\nfunc main() {\n\n\turl := \"https://api.confluent.cloud/notifications/v1/pagerduty/oauth:create-integration\"\
+          \n\n\tpayload := strings.NewReader(\"{\\\"oauth_session\\\":\\\"string\\\
+          \",\\\"service_id\\\":\\\"string\\\",\\\"display_name\\\":\\\"string\\\"\
+          ,\\\"description\\\":\\\"string\\\"}\")\n\n\treq, _ := http.NewRequest(\"\
+          POST\", url, payload)\n\n\treq.Header.Add(\"content-type\", \"application/json\"\
+          )\n\treq.Header.Add(\"Authorization\", \"Basic REPLACE_BASIC_AUTH\")\n\n\
+          \tres, _ := http.DefaultClient.Do(req)\n\n\tdefer res.Body.Close()\n\tbody,\
+          \ _ := ioutil.ReadAll(res.Body)\n\n\tfmt.Println(res)\n\tfmt.Println(string(body))\n\
+          \n}"
+      - lang: Python
+        source: |-
+          import http.client
+
+          conn = http.client.HTTPSConnection("api.confluent.cloud")
+
+          payload = "{\"oauth_session\":\"string\",\"service_id\":\"string\",\"display_name\":\"string\",\"description\":\"string\"}"
+
+          headers = {
+              'content-type': "application/json",
+              'Authorization': "Basic REPLACE_BASIC_AUTH"
+              }
+
+          conn.request("POST", "/notifications/v1/pagerduty/oauth:create-integration", payload, headers)
+
+          res = conn.getresponse()
+          data = res.read()
+
+          print(data.decode("utf-8"))
+      - lang: Node
+        source: |-
+          const http = require("https");
+
+          const options = {
+            "method": "POST",
+            "hostname": "api.confluent.cloud",
+            "port": null,
+            "path": "/notifications/v1/pagerduty/oauth:create-integration",
+            "headers": {
+              "content-type": "application/json",
+              "Authorization": "Basic REPLACE_BASIC_AUTH"
+            }
+          };
+
+          const req = http.request(options, function (res) {
+            const chunks = [];
+
+            res.on("data", function (chunk) {
+              chunks.push(chunk);
+            });
+
+            res.on("end", function () {
+              const body = Buffer.concat(chunks);
+              console.log(body.toString());
+            });
+          });
+
+          req.write(JSON.stringify({
+            oauth_session: 'string',
+            service_id: 'string',
+            display_name: 'string',
+            description: 'string'
+          }));
+          req.end();
+      - lang: C
+        source: |-
+          CURL *hnd = curl_easy_init();
+
+          curl_easy_setopt(hnd, CURLOPT_CUSTOMREQUEST, "POST");
+          curl_easy_setopt(hnd, CURLOPT_URL, "https://api.confluent.cloud/notifications/v1/pagerduty/oauth:create-integration");
+
+          struct curl_slist *headers = NULL;
+          headers = curl_slist_append(headers, "content-type: application/json");
+          headers = curl_slist_append(headers, "Authorization: Basic REPLACE_BASIC_AUTH");
+          curl_easy_setopt(hnd, CURLOPT_HTTPHEADER, headers);
+
+          curl_easy_setopt(hnd, CURLOPT_POSTFIELDS, "{\"oauth_session\":\"string\",\"service_id\":\"string\",\"display_name\":\"string\",\"description\":\"string\"}");
+
+          CURLcode ret = curl_easy_perform(hnd);
+      - lang: C#
+        source: |-
+          var client = new RestClient("https://api.confluent.cloud/notifications/v1/pagerduty/oauth:create-integration");
+          var request = new RestRequest(Method.POST);
+          request.AddHeader("content-type", "application/json");
+          request.AddHeader("Authorization", "Basic REPLACE_BASIC_AUTH");
+          request.AddParameter("application/json", "{\"oauth_session\":\"string\",\"service_id\":\"string\",\"display_name\":\"string\",\"description\":\"string\"}", ParameterType.RequestBody);
+          IRestResponse response = client.Execute(request);
+  /notifications/v1/pagerduty/oauth:update-integration:
+    post:
+      description: |
+        [![General Availability](https://img.shields.io/badge/Lifecycle%20Stage-General%20Availability-%2345c6e8)](#section/Versioning/API-Lifecycle-Policy)
+
+        Creates an Events API v2 integration on the chosen PagerDuty service as the user who
+        completed the OAuth consent, then replaces the stored integration key and region of an
+        existing PagerDuty integration with it. A `display_name` in the request renames the
+        integration in the same write. The integration keeps its ID, description, subscriptions
+        and, unless one is given, its display name. The integration key is never returned. The
+        integration previously used on the PagerDuty side is left in place. The `oauth_session`
+        is bound to the user and organization that completed the callback. A session minted for
+        a different user or organization, or an expired one, returns a 400.
+      operationId: updateIntegrationNotificationsV1PagerDutyOAuth
+      requestBody:
+        $ref: '#/components/requestBodies/inline_object_3'
+        content:
+          application/json:
+            schema:
+              properties:
+                oauth_session:
+                  description: The `oauth_session` returned by the callback.
+                  type: string
+                integration_id:
+                  description: ID of the existing PagerDuty integration to update.
+                  maxLength: 255
+                  type: string
+                service_id:
+                  description: ID of the PagerDuty service to add the integration
+                    to, from `:list-services`.
+                  maxLength: 255
+                  type: string
+                display_name:
+                  description: New display name. Omit it to keep the current one.
+                  maxLength: 64
+                  minLength: 1
+                  type: string
+              required:
+              - integration_id
+              - oauth_session
+              - service_id
+              type: object
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/notifications.v1.Integration'
+          description: The updated integration.
+        "400":
+          content:
+            application/json:
+              example:
+                errors:
+                - id: ed42afdc-f0d5-4c0d-b428-9fc6ed6e279d
+                  status: "400"
+                  code: invalid_filter
+                  title: Invalid Filter
+                  detail: The 'delorean' resource can't be filtered by 'num_doors'
+                  source:
+                    parameter: num_doors
+              schema:
+                $ref: '#/components/schemas/Failure'
+          description: Bad Request
+          headers:
+            X-Request-Id:
+              description: The unique identifier for the API request.
+              explode: false
+              schema:
+                type: string
+              style: simple
+        "401":
+          content:
+            application/json:
+              example:
+                errors:
+                - id: ed42afdc-f0d5-4c0d-b428-9fc6ed6e279d
+                  status: "401"
+                  code: user_unauthenticated
+                  title: Authentication Required
+                  detail: Valid authentication credentials must be provided
+              schema:
+                $ref: '#/components/schemas/Failure'
+          description: The request lacks valid authentication credentials for this
+            resource.
+          headers:
+            X-Request-Id:
+              description: The unique identifier for the API request.
+              explode: false
+              schema:
+                type: string
+              style: simple
+            WWW-Authenticate:
+              description: The unique identifier for the API request.
+              example: Basic error="invalid_key", error_description="The API Key is
+                invalid"
+              explode: false
+              schema:
+                type: string
+              style: simple
+          x-summary: Unauthorized
+        "403":
+          content:
+            application/json:
+              example:
+                errors:
+                - id: ed42afdc-f0d5-4c0d-b428-9fc6ed6e279d
+                  status: "403"
+                  code: user_unauthorized
+                  title: User Access Unauthorized
+                  detail: The user 'mcfly' is not allowed to access the 'delorean'
+                    resource without the 'plutonium' role.
+              schema:
+                $ref: '#/components/schemas/Failure'
+          description: The access credentials were considered insufficient to grant
+            access
+          headers:
+            X-Request-Id:
+              description: The unique identifier for the API request.
+              explode: false
+              schema:
+                type: string
+              style: simple
+          x-summary: Forbidden
+        "404":
+          content:
+            application/json:
+              example:
+                errors:
+                - id: ed42afdc-f0d5-4c0d-b428-9fc6ed6e279d
+                  status: "404"
+                  title: Not Found
+              schema:
+                $ref: '#/components/schemas/Failure'
+          description: Not Found
+          headers:
+            X-Request-Id:
+              description: The unique identifier for the API request.
+              explode: false
+              schema:
+                type: string
+              style: simple
+        "409":
+          content:
+            application/json:
+              example:
+                errors:
+                - id: ed42afdc-f0d5-4c0d-b428-9fc6ed6e279d
+                  status: "409"
+                  code: resource_already_exists
+                  title: Resource Already exists
+                  detail: The entitlement '91e3e86f-fca6-4f14-98f5-a48e64113ce2' already
+                    exists.
+              schema:
+                $ref: '#/components/schemas/Failure'
+          description: The request is in conflict with the current server state
+          headers:
+            X-Request-Id:
+              description: The unique identifier for the API request.
+              explode: false
+              schema:
+                type: string
+              style: simple
+            Location:
+              description: Resource URI of conflicting resource
+              explode: false
+              schema:
+                example: https://api.confluent.cloud/{object}/{id}
+                format: uri
+                type: string
+              style: simple
+          x-summary: Conflict
+        "429":
+          description: Rate Limit Exceeded
+          headers:
+            X-Request-Id:
+              description: The unique identifier for the API request.
+              explode: false
+              schema:
+                type: string
+              style: simple
+            X-RateLimit-Limit:
+              description: The maximum number of requests you're permitted to make
+                per time period.
+              explode: false
+              schema:
+                type: integer
+              style: simple
+            X-RateLimit-Remaining:
+              description: The number of requests remaining in the current rate limit
+                window.
+              explode: false
+              schema:
+                type: integer
+              style: simple
+            X-RateLimit-Reset:
+              description: "The relative time in seconds until the current rate-limit\
+                \ window resets.  \n  \n**Important:** This differs from Github and\
+                \ Twitter's same-named header which uses UTC epoch seconds. We use\
+                \ relative time to avoid client/server time synchronization issues."
+              explode: false
+              schema:
+                type: integer
+              style: simple
+            Retry-After:
+              description: The number of seconds to wait until the rate limit window
+                resets. Only sent when the rate limit is reached.
+              explode: false
+              schema:
+                type: integer
+              style: simple
+        "500":
+          content:
+            application/json:
+              example:
+                errors:
+                - id: ed42afdc-f0d5-4c0d-b428-9fc6ed6e279d
+                  status: "500"
+                  code: out_of_gas
+                  title: DeLorean Out Of Gas
+                  detail: The DeLorean has run out of gas, but Doc Brown will fill
+                    'er up for you asap
+              schema:
+                $ref: '#/components/schemas/Failure'
+          description: Oops, something went wrong!
+          headers:
+            X-Request-Id:
+              description: The unique identifier for the API request.
+              explode: false
+              schema:
+                type: string
+              style: simple
+        "502":
+          description: PagerDuty did not return a usable response.
+      security:
+      - cloud-api-key: []
+      - global-api-key: []
+      - confluent-sts-access-token: []
+      - confluent_auth:
+        - Alter:NotificationIntegration
+      summary: Point an existing PagerDuty integration at a connected service
+      tags:
+      - Integrations (notifications/v1)
+      x-name: notifications.v1.Integration
+      x-codeSamples:
+      - lang: Shell
+        source: |-
+          curl --request POST \
+            --url https://api.confluent.cloud/notifications/v1/pagerduty/oauth:update-integration \
+            --header 'Authorization: Basic REPLACE_BASIC_AUTH' \
+            --header 'content-type: application/json' \
+            --data '{"oauth_session":"string","integration_id":"string","service_id":"string","display_name":"string"}'
+      - lang: Java
+        source: |-
+          OkHttpClient client = new OkHttpClient();
+
+          MediaType mediaType = MediaType.parse("application/json");
+          RequestBody body = RequestBody.create(mediaType, "{\"oauth_session\":\"string\",\"integration_id\":\"string\",\"service_id\":\"string\",\"display_name\":\"string\"}");
+          Request request = new Request.Builder()
+            .url("https://api.confluent.cloud/notifications/v1/pagerduty/oauth:update-integration")
+            .post(body)
+            .addHeader("content-type", "application/json")
+            .addHeader("Authorization", "Basic REPLACE_BASIC_AUTH")
+            .build();
+
+          Response response = client.newCall(request).execute();
+      - lang: Go
+        source: "package main\n\nimport (\n\t\"fmt\"\n\t\"strings\"\n\t\"net/http\"\
+          \n\t\"io/ioutil\"\n)\n\nfunc main() {\n\n\turl := \"https://api.confluent.cloud/notifications/v1/pagerduty/oauth:update-integration\"\
+          \n\n\tpayload := strings.NewReader(\"{\\\"oauth_session\\\":\\\"string\\\
+          \",\\\"integration_id\\\":\\\"string\\\",\\\"service_id\\\":\\\"string\\\
+          \",\\\"display_name\\\":\\\"string\\\"}\")\n\n\treq, _ := http.NewRequest(\"\
+          POST\", url, payload)\n\n\treq.Header.Add(\"content-type\", \"application/json\"\
+          )\n\treq.Header.Add(\"Authorization\", \"Basic REPLACE_BASIC_AUTH\")\n\n\
+          \tres, _ := http.DefaultClient.Do(req)\n\n\tdefer res.Body.Close()\n\tbody,\
+          \ _ := ioutil.ReadAll(res.Body)\n\n\tfmt.Println(res)\n\tfmt.Println(string(body))\n\
+          \n}"
+      - lang: Python
+        source: |-
+          import http.client
+
+          conn = http.client.HTTPSConnection("api.confluent.cloud")
+
+          payload = "{\"oauth_session\":\"string\",\"integration_id\":\"string\",\"service_id\":\"string\",\"display_name\":\"string\"}"
+
+          headers = {
+              'content-type': "application/json",
+              'Authorization': "Basic REPLACE_BASIC_AUTH"
+              }
+
+          conn.request("POST", "/notifications/v1/pagerduty/oauth:update-integration", payload, headers)
+
+          res = conn.getresponse()
+          data = res.read()
+
+          print(data.decode("utf-8"))
+      - lang: Node
+        source: |-
+          const http = require("https");
+
+          const options = {
+            "method": "POST",
+            "hostname": "api.confluent.cloud",
+            "port": null,
+            "path": "/notifications/v1/pagerduty/oauth:update-integration",
+            "headers": {
+              "content-type": "application/json",
+              "Authorization": "Basic REPLACE_BASIC_AUTH"
+            }
+          };
+
+          const req = http.request(options, function (res) {
+            const chunks = [];
+
+            res.on("data", function (chunk) {
+              chunks.push(chunk);
+            });
+
+            res.on("end", function () {
+              const body = Buffer.concat(chunks);
+              console.log(body.toString());
+            });
+          });
+
+          req.write(JSON.stringify({
+            oauth_session: 'string',
+            integration_id: 'string',
+            service_id: 'string',
+            display_name: 'string'
+          }));
+          req.end();
+      - lang: C
+        source: |-
+          CURL *hnd = curl_easy_init();
+
+          curl_easy_setopt(hnd, CURLOPT_CUSTOMREQUEST, "POST");
+          curl_easy_setopt(hnd, CURLOPT_URL, "https://api.confluent.cloud/notifications/v1/pagerduty/oauth:update-integration");
+
+          struct curl_slist *headers = NULL;
+          headers = curl_slist_append(headers, "content-type: application/json");
+          headers = curl_slist_append(headers, "Authorization: Basic REPLACE_BASIC_AUTH");
+          curl_easy_setopt(hnd, CURLOPT_HTTPHEADER, headers);
+
+          curl_easy_setopt(hnd, CURLOPT_POSTFIELDS, "{\"oauth_session\":\"string\",\"integration_id\":\"string\",\"service_id\":\"string\",\"display_name\":\"string\"}");
+
+          CURLcode ret = curl_easy_perform(hnd);
+      - lang: C#
+        source: |-
+          var client = new RestClient("https://api.confluent.cloud/notifications/v1/pagerduty/oauth:update-integration");
+          var request = new RestRequest(Method.POST);
+          request.AddHeader("content-type", "application/json");
+          request.AddHeader("Authorization", "Basic REPLACE_BASIC_AUTH");
+          request.AddParameter("application/json", "{\"oauth_session\":\"string\",\"integration_id\":\"string\",\"service_id\":\"string\",\"display_name\":\"string\"}", ParameterType.RequestBody);
           IRestResponse response = client.Execute(request);
   /notifications/v1/notification-types/{id}:
     get:
@@ -4138,11 +5684,14 @@ paths:
         schema:
           type: string
           x-extensible-enum:
+          - ORGANIZATION
           - ENVIRONMENT
           - CLUSTER
           - CONNECTOR
+          - TOPIC
           - FLINK_COMPUTE_POOL
           - FLINK_STATEMENT
+          - CONNECTOR__CUSTOM_CONNECTOR
         style: form
       - description: A pagination size for collection requests.
         explode: true
@@ -5808,8 +7357,10 @@ paths:
           - ENVIRONMENT
           - CLUSTER
           - CONNECTOR
+          - TOPIC
           - FLINK_COMPUTE_POOL
           - FLINK_STATEMENT
+          - CONNECTOR__CUSTOM_CONNECTOR
         style: form
       - description: A pagination size for collection requests.
         explode: true
@@ -7525,11 +9076,14 @@ paths:
         schema:
           type: string
           x-extensible-enum:
+          - ORGANIZATION
           - ENVIRONMENT
           - CLUSTER
           - CONNECTOR
+          - TOPIC
           - FLINK_COMPUTE_POOL
           - FLINK_STATEMENT
+          - CONNECTOR__CUSTOM_CONNECTOR
         style: form
       - description: A pagination size for collection requests.
         explode: true
@@ -8117,6 +9671,8 @@ paths:
       security:
       - cloud-api-key: []
       - confluent-sts-access-token: []
+      - confluent_auth:
+        - None
       summary: List of User Notifications
       tags:
       - User Notifications (notifications/v1)
@@ -8427,6 +9983,8 @@ paths:
       security:
       - cloud-api-key: []
       - confluent-sts-access-token: []
+      - confluent_auth:
+        - None
       summary: Read a User Notification
       tags:
       - User Notifications (notifications/v1)
@@ -8793,6 +10351,8 @@ paths:
       security:
       - cloud-api-key: []
       - confluent-sts-access-token: []
+      - confluent_auth:
+        - None
       summary: Update a User Notification
       tags:
       - User Notifications (notifications/v1)
@@ -9158,6 +10718,8 @@ paths:
       security:
       - cloud-api-key: []
       - confluent-sts-access-token: []
+      - confluent_auth:
+        - None
       summary: Mark multiple notifications read or unread
       tags:
       - User Notifications (notifications/v1)
@@ -9438,6 +11000,8 @@ paths:
       security:
       - cloud-api-key: []
       - confluent-sts-access-token: []
+      - confluent_auth:
+        - None
       summary: Get notification summary
       tags:
       - User Notifications (notifications/v1)
@@ -9529,6 +11093,31 @@ paths:
           IRestResponse response = client.Execute(request);
     x-request-access-name: User Notifications API v1
 components:
+  requestBodies:
+    inline_object_1:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/inline_object_1'
+      required: true
+    inline_object:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/inline_object'
+      required: true
+    inline_object_3:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/inline_object_3'
+      required: true
+    inline_object_2:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/inline_object_2'
+      required: true
   responses:
     BadRequestError:
       content:
@@ -9829,8 +11418,8 @@ components:
       description: |-
         You can create an `Integration` to specify how we can notify you when we receive an alert/notification for
         a subscription. Please note that you can only perform create, update and delete operations for integrations
-        of type `Webhook`, `Slack` and `MsTeams`. You cannot create, update or delete integrations of type `RoleEmail`
-        and `UserEmail`.
+        of type `Webhook`, `Slack`, `MsTeams` and `PagerDuty`. You cannot create, update or delete integrations of
+        type `RoleEmail` and `UserEmail`.
 
 
         Related guide: [Cloud Notifications](https://docs.confluent.io/cloud/current/monitoring/configure-notifications.html#notifications-for-ccloud).
@@ -9844,6 +11433,14 @@ components:
         | Quota | Description |
         | --- | --- |
         | `integrations_per_org` | Maximum number of integrations in one Confluent Cloud organization |
+      example:
+        metadata: ""
+        kind: Integration
+        description: A Slack channel integration
+        id: dlz-f3a90de
+        api_version: notifications/v1
+        display_name: Slack integration
+        target: ""
       properties:
         api_version:
           description: APIVersion defines the schema version of this representation
@@ -9991,6 +11588,33 @@ components:
           - CRITICAL
           - WARN
           - INFO
+        resource_type:
+          description: |
+            The type of resource this notification is associated with. Optional field.
+          example: CONNECTOR
+          type: string
+          x-extensible-enum:
+          - ORGANIZATION
+          - ENVIRONMENT
+          - CLUSTER
+          - CONNECTOR
+          - TOPIC
+          - FLINK_COMPUTE_POOL
+          - FLINK_STATEMENT
+          - CONNECTOR__CUSTOM_CONNECTOR
+        display_resource_type:
+          description: |
+            A coarse-grained resource type used to group notification types in the UI.
+            Optional field, set independently of resource_type.
+          example: CONNECTOR
+          type: string
+          x-extensible-enum:
+          - ORGANIZATION
+          - ENVIRONMENT
+          - CLUSTER
+          - TOPIC
+          - CONNECTOR
+          - FLINK
       type: object
     notifications.v1.ResourcePreference:
       description: |-
@@ -10050,8 +11674,10 @@ components:
           - ENVIRONMENT
           - CLUSTER
           - CONNECTOR
+          - TOPIC
           - FLINK_COMPUTE_POOL
           - FLINK_STATEMENT
+          - CONNECTOR__CUSTOM_CONNECTOR
         current_state:
           description: |
             Denotes the state of the resource preference. When the resource preference is ENABLED, the user will receive
@@ -10118,11 +11744,14 @@ components:
           example: CONNECTOR
           type: string
           x-extensible-enum:
+          - ORGANIZATION
           - ENVIRONMENT
           - CLUSTER
           - CONNECTOR
+          - TOPIC
           - FLINK_COMPUTE_POOL
           - FLINK_STATEMENT
+          - CONNECTOR__CUSTOM_CONNECTOR
         current_state:
           description: |
             Denotes the state of the resource preference. When the resource preference is ENABLED, the user will receive
@@ -10396,6 +12025,40 @@ components:
       - kind
       - user
       type: object
+    notifications.v1.PagerDutyTarget:
+      description: Target required for PagerDuty integration
+      properties:
+        kind:
+          description: Integration Type
+          enum:
+          - PagerDuty
+          example: PagerDuty
+          type: string
+        integration_key:
+          description: |
+            PagerDuty Events API v2 integration key (routing key) for the target service.
+            Write-only: accepted on create and update, never returned in responses.
+          example: e93facc04764012d7bfb002500d5d1a3
+          maxLength: 256
+          minLength: 1
+          pattern: ^[A-Za-z0-9]+$
+          type: string
+          writeOnly: true
+          x-redact: true
+        region:
+          description: |
+            The PagerDuty region hosting the integration. PagerDuty exposes no way to
+            auto-detect a routing key's region, so it must be selected explicitly.
+          example: US
+          type: string
+          x-extensible-enum:
+          - US
+          - EU
+      required:
+      - integration_key
+      - kind
+      - region
+      type: object
     notifications.v1.Target:
       description: Target for the particular integration
       discriminator:
@@ -10406,6 +12069,7 @@ components:
           Webhook: '#/components/schemas/notifications.v1.WebhookTarget'
           MsTeams: '#/components/schemas/notifications.v1.MsTeamsTarget'
           InApp: '#/components/schemas/notifications.v1.InAppTarget'
+          PagerDuty: '#/components/schemas/notifications.v1.PagerDutyTarget'
         propertyName: kind
       example:
         kind: Slack
@@ -10417,6 +12081,7 @@ components:
       - $ref: '#/components/schemas/notifications.v1.WebhookTarget'
       - $ref: '#/components/schemas/notifications.v1.MsTeamsTarget'
       - $ref: '#/components/schemas/notifications.v1.InAppTarget'
+      - $ref: '#/components/schemas/notifications.v1.PagerDutyTarget'
       x-one-of-name: NotificationsV1Target
     notifications.v1.ResourceSnapshot:
       description: |
@@ -10431,11 +12096,13 @@ components:
           type: string
           x-extensible-enum:
           - ORGANIZATION
+          - ENVIRONMENT
           - CLUSTER
           - CONNECTOR
-          - ENVIRONMENT
+          - TOPIC
           - FLINK_COMPUTE_POOL
           - FLINK_STATEMENT
+          - CONNECTOR__CUSTOM_CONNECTOR
         crn:
           description: CRN of the Confluent Cloud resource at delivery time.
           example: crn://confluent.cloud/organization=org-abc/environment=env-xyz/kafka-cluster=lkc-ds23ad
@@ -10644,8 +12311,8 @@ components:
       description: |-
         You can create an `Integration` to specify how we can notify you when we receive an alert/notification for
         a subscription. Please note that you can only perform create, update and delete operations for integrations
-        of type `Webhook`, `Slack` and `MsTeams`. You cannot create, update or delete integrations of type `RoleEmail`
-        and `UserEmail`.
+        of type `Webhook`, `Slack`, `MsTeams` and `PagerDuty`. You cannot create, update or delete integrations of
+        type `RoleEmail` and `UserEmail`.
 
 
         Related guide: [Cloud Notifications](https://docs.confluent.io/cloud/current/monitoring/configure-notifications.html#notifications-for-ccloud).
@@ -11215,11 +12882,14 @@ components:
           example: CONNECTOR
           type: string
           x-extensible-enum:
+          - ORGANIZATION
           - ENVIRONMENT
           - CLUSTER
           - CONNECTOR
+          - TOPIC
           - FLINK_COMPUTE_POOL
           - FLINK_STATEMENT
+          - CONNECTOR__CUSTOM_CONNECTOR
         current_state:
           description: |
             Denotes the state of the resource preference. When the resource preference is ENABLED, the user will receive
@@ -11237,6 +12907,164 @@ components:
             $ref: '#/components/schemas/GlobalObjectReference'
           minItems: 1
           type: array
+      type: object
+    inline_response_200:
+      example:
+        authorization_url: https://openapi-generator.tech
+      properties:
+        authorization_url:
+          description: PagerDuty consent URL. Redirect the user's browser to it.
+          format: uri
+          type: string
+      required:
+      - authorization_url
+      type: object
+    inline_object:
+      properties:
+        state:
+          description: The `state` value PagerDuty appended to the redirect URI.
+          type: string
+        code:
+          description: |
+            The authorization code PagerDuty appended to the redirect URI. Required unless
+            `error` is set.
+          type: string
+        error:
+          description: |
+            The error PagerDuty appended to the redirect URI when the consent was denied or
+            failed.
+          type: string
+      required:
+      - state
+      type: object
+    inline_response_200_1:
+      example:
+        expires_at: 2000-01-23T04:56:07.000+00:00
+        oauth_session: oauth_session
+        region: region
+      properties:
+        oauth_session:
+          description: Opaque, encrypted session handle. Do not parse or persist it.
+          type: string
+        region:
+          description: Service region of the connected PagerDuty account.
+          type: string
+          x-extensible-enum:
+          - US
+          - EU
+        expires_at:
+          description: Time after which the session is no longer usable.
+          format: date-time
+          type: string
+      required:
+      - expires_at
+      - oauth_session
+      - region
+      type: object
+    inline_object_1:
+      properties:
+        oauth_session:
+          description: The `oauth_session` returned by the callback.
+          type: string
+        query:
+          description: Optional service name filter.
+          type: string
+        page_size:
+          default: 50
+          description: |
+            Services per page. Ignored when `page_token` is set, since the token keeps
+            the page size of the first request.
+          format: int32
+          maximum: 100
+          minimum: 1
+          type: integer
+        page_token:
+          description: The `next_page_token` from the previous response, to fetch
+            the next page.
+          type: string
+      required:
+      - oauth_session
+      type: object
+    inline_response_200_2_data:
+      example:
+        name: name
+        id: id
+      properties:
+        id:
+          description: PagerDuty service ID.
+          maxLength: 255
+          type: string
+        name:
+          description: PagerDuty service name.
+          type: string
+      required:
+      - id
+      - name
+      type: object
+    inline_response_200_2:
+      example:
+        data:
+        - name: name
+          id: id
+        - name: name
+          id: id
+        next_page_token: next_page_token
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/inline_response_200_2_data'
+          type: array
+        next_page_token:
+          description: Present when more services are available.
+          type: string
+      required:
+      - data
+      type: object
+    inline_object_2:
+      properties:
+        oauth_session:
+          description: The `oauth_session` returned by the callback.
+          type: string
+        service_id:
+          description: ID of the PagerDuty service to add the integration to, from
+            `:list-services`.
+          maxLength: 255
+          type: string
+        display_name:
+          maxLength: 64
+          minLength: 1
+          type: string
+        description:
+          maxLength: 128
+          type: string
+      required:
+      - display_name
+      - oauth_session
+      - service_id
+      type: object
+    inline_object_3:
+      properties:
+        oauth_session:
+          description: The `oauth_session` returned by the callback.
+          type: string
+        integration_id:
+          description: ID of the existing PagerDuty integration to update.
+          maxLength: 255
+          type: string
+        service_id:
+          description: ID of the PagerDuty service to add the integration to, from
+            `:list-services`.
+          maxLength: 255
+          type: string
+        display_name:
+          description: New display name. Omit it to keep the current one.
+          maxLength: 64
+          minLength: 1
+          type: string
+      required:
+      - integration_id
+      - oauth_session
+      - service_id
       type: object
     notifications_v1_Summary_severities:
       example:
