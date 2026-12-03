@@ -109,11 +109,16 @@ All URIs are relative to *https://api.confluent.cloud*
 
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
+*IntegrationsNotificationsV1Api* | [**AuthorizeNotificationsV1PagerDutyOAuth**](docs/IntegrationsNotificationsV1Api.md#authorizenotificationsv1pagerdutyoauth) | **Post** /notifications/v1/pagerduty/oauth:authorize | Start connecting a PagerDuty account
+*IntegrationsNotificationsV1Api* | [**CallbackNotificationsV1PagerDutyOAuth**](docs/IntegrationsNotificationsV1Api.md#callbacknotificationsv1pagerdutyoauth) | **Post** /notifications/v1/pagerduty/oauth:callback | Complete connecting a PagerDuty account
+*IntegrationsNotificationsV1Api* | [**CreateIntegrationNotificationsV1PagerDutyOAuth**](docs/IntegrationsNotificationsV1Api.md#createintegrationnotificationsv1pagerdutyoauth) | **Post** /notifications/v1/pagerduty/oauth:create-integration | Create a PagerDuty integration on a connected service
 *IntegrationsNotificationsV1Api* | [**CreateNotificationsV1Integration**](docs/IntegrationsNotificationsV1Api.md#createnotificationsv1integration) | **Post** /notifications/v1/integrations | Create an Integration
 *IntegrationsNotificationsV1Api* | [**DeleteNotificationsV1Integration**](docs/IntegrationsNotificationsV1Api.md#deletenotificationsv1integration) | **Delete** /notifications/v1/integrations/{id} | Delete an Integration
 *IntegrationsNotificationsV1Api* | [**GetNotificationsV1Integration**](docs/IntegrationsNotificationsV1Api.md#getnotificationsv1integration) | **Get** /notifications/v1/integrations/{id} | Read an Integration
 *IntegrationsNotificationsV1Api* | [**ListNotificationsV1Integrations**](docs/IntegrationsNotificationsV1Api.md#listnotificationsv1integrations) | **Get** /notifications/v1/integrations | Retrieve a list of integrations. Optionally filter by resource and resource type.
+*IntegrationsNotificationsV1Api* | [**ListServicesNotificationsV1PagerDutyOAuth**](docs/IntegrationsNotificationsV1Api.md#listservicesnotificationsv1pagerdutyoauth) | **Post** /notifications/v1/pagerduty/oauth:list-services | List the PagerDuty services the connected user can access
 *IntegrationsNotificationsV1Api* | [**TestNotificationsV1Integration**](docs/IntegrationsNotificationsV1Api.md#testnotificationsv1integration) | **Post** /notifications/v1/integrations:test | Test a Webhook, Slack, Microsoft Teams or PagerDuty integration
+*IntegrationsNotificationsV1Api* | [**UpdateIntegrationNotificationsV1PagerDutyOAuth**](docs/IntegrationsNotificationsV1Api.md#updateintegrationnotificationsv1pagerdutyoauth) | **Post** /notifications/v1/pagerduty/oauth:update-integration | Point an existing PagerDuty integration at a connected service
 *IntegrationsNotificationsV1Api* | [**UpdateNotificationsV1Integration**](docs/IntegrationsNotificationsV1Api.md#updatenotificationsv1integration) | **Patch** /notifications/v1/integrations/{id} | Update an Integration
 *NotificationTypesNotificationsV1Api* | [**GetNotificationsV1NotificationType**](docs/NotificationTypesNotificationsV1Api.md#getnotificationsv1notificationtype) | **Get** /notifications/v1/notification-types/{id} | Read a Notification Type
 *NotificationTypesNotificationsV1Api* | [**ListNotificationsV1NotificationTypes**](docs/NotificationTypesNotificationsV1Api.md#listnotificationsv1notificationtypes) | **Get** /notifications/v1/notification-types | Retrieve a list of all notification types for the resource type.
@@ -145,6 +150,14 @@ Class | Method | HTTP request | Description
  - [ErrorSource](docs/ErrorSource.md)
  - [Failure](docs/Failure.md)
  - [GlobalObjectReference](docs/GlobalObjectReference.md)
+ - [InlineObject](docs/InlineObject.md)
+ - [InlineObject1](docs/InlineObject1.md)
+ - [InlineObject2](docs/InlineObject2.md)
+ - [InlineObject3](docs/InlineObject3.md)
+ - [InlineResponse200](docs/InlineResponse200.md)
+ - [InlineResponse2001](docs/InlineResponse2001.md)
+ - [InlineResponse2002](docs/InlineResponse2002.md)
+ - [InlineResponse2002Data](docs/InlineResponse2002Data.md)
  - [ListMeta](docs/ListMeta.md)
  - [MultipleSearchFilter](docs/MultipleSearchFilter.md)
  - [NotificationsV1InAppTarget](docs/NotificationsV1InAppTarget.md)
