@@ -19,7 +19,7 @@ info:
     notification type.
 
     **Integration**: Describes the configured notification channel for sending a notification
-    event - Email, Microsoft Teams, Slack or a generic Webhook. The default integration is email, and
+    event - Email, Microsoft Teams, Slack, PagerDuty or a generic Webhook. The default integration is email, and
     notifications are sent to the organization’s admin or if using RBAC, a user with the `OrganizationAdmin` role.
 
     **Subscription**: Represents the association of a notification type to an integration channel.
@@ -71,8 +71,8 @@ tags:
 
     You can create an `Integration` to specify how we can notify you when we receive an alert/notification for
     a subscription. Please note that you can only perform create, update and delete operations for integrations
-    of type `Webhook`, `Slack` and `MsTeams`. You cannot create, update or delete integrations of type `RoleEmail`
-    and `UserEmail`.
+    of type `Webhook`, `Slack`, `MsTeams` and `PagerDuty`. You cannot create, update or delete integrations of
+    type `RoleEmail` and `UserEmail`.
 
 
     Related guide: [Cloud Notifications](https://docs.confluent.io/cloud/current/monitoring/configure-notifications.html#notifications-for-ccloud).
@@ -1824,9 +1824,34 @@ paths:
       description: |-
         [![General Availability](https://img.shields.io/badge/Lifecycle%20Stage-General%20Availability-%2345c6e8)](#section/Versioning/API-Lifecycle-Policy)
 
-        Retrieve a sorted, filtered, paginated list of all integrations.
+        Make a request to list_by_resource_type an integration.
       operationId: listNotificationsV1Integrations
       parameters:
+      - description: Confluent Cloud resource definition
+        explode: true
+        in: query
+        name: resource
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Confluent Cloud resource type
+        explode: true
+        in: query
+        name: resource_type
+        required: false
+        schema:
+          type: string
+          x-extensible-enum:
+          - ORGANIZATION
+          - ENVIRONMENT
+          - CLUSTER
+          - CONNECTOR
+          - TOPIC
+          - FLINK_COMPUTE_POOL
+          - FLINK_STATEMENT
+          - CONNECTOR__CUSTOM_CONNECTOR
+        style: form
       - description: A pagination size for collection requests.
         explode: true
         in: query
@@ -1854,37 +1879,7 @@ paths:
               schema:
                 allOf:
                 - $ref: '#/components/schemas/notifications.v1.IntegrationList'
-          description: Integration.
-          headers:
-            X-Request-Id:
-              description: The unique identifier for the API request.
-              explode: false
-              schema:
-                type: string
-              style: simple
-            X-RateLimit-Limit:
-              description: The maximum number of requests you're permitted to make
-                per time period.
-              explode: false
-              schema:
-                type: integer
-              style: simple
-            X-RateLimit-Remaining:
-              description: The number of requests remaining in the current rate limit
-                window.
-              explode: false
-              schema:
-                type: integer
-              style: simple
-            X-RateLimit-Reset:
-              description: "The relative time in seconds until the current rate-limit\
-                \ window resets.  \n  \n**Important:** This differs from Github and\
-                \ Twitter's same-named header which uses UTC epoch seconds. We use\
-                \ relative time to avoid client/server time synchronization issues."
-              explode: false
-              schema:
-                type: integer
-              style: simple
+          description: List of Integrations.
         "400":
           content:
             application/json:
@@ -1960,6 +1955,24 @@ paths:
                 type: string
               style: simple
           x-summary: Forbidden
+        "404":
+          content:
+            application/json:
+              example:
+                errors:
+                - id: ed42afdc-f0d5-4c0d-b428-9fc6ed6e279d
+                  status: "404"
+                  title: Not Found
+              schema:
+                $ref: '#/components/schemas/Failure'
+          description: Not Found
+          headers:
+            X-Request-Id:
+              description: The unique identifier for the API request.
+              explode: false
+              schema:
+                type: string
+              style: simple
         "429":
           description: Rate Limit Exceeded
           headers:
@@ -2026,7 +2039,8 @@ paths:
       - confluent-sts-access-token: []
       - confluent_auth:
         - Describe:NotificationIntegration
-      summary: List of Integrations
+      summary: Retrieve a list of integrations. Optionally filter by resource and
+        resource type.
       tags:
       - Integrations (notifications/v1)
       x-codeSamples:
@@ -3523,8 +3537,8 @@ paths:
       description: |
         [![General Availability](https://img.shields.io/badge/Lifecycle%20Stage-General%20Availability-%2345c6e8)](#section/Versioning/API-Lifecycle-Policy)
 
-        Sends a test notification to validate the integration. This is supported only for Webhook, Slack
-        and MsTeams targets
+        Sends a test notification to validate the integration. This is supported only for Webhook, Slack,
+        MsTeams and PagerDuty targets
       operationId: testNotificationsV1Integration
       requestBody:
         content:
@@ -3698,7 +3712,7 @@ paths:
       - confluent-sts-access-token: []
       - confluent_auth:
         - Alter:NotificationIntegration
-      summary: Test a Webhook, Slack or Microsoft Teams integration
+      summary: Test a Webhook, Slack, Microsoft Teams or PagerDuty integration
       tags:
       - Integrations (notifications/v1)
       x-name: notifications.v1.Integration
@@ -4138,11 +4152,14 @@ paths:
         schema:
           type: string
           x-extensible-enum:
+          - ORGANIZATION
           - ENVIRONMENT
           - CLUSTER
           - CONNECTOR
+          - TOPIC
           - FLINK_COMPUTE_POOL
           - FLINK_STATEMENT
+          - CONNECTOR__CUSTOM_CONNECTOR
         style: form
       - description: A pagination size for collection requests.
         explode: true
@@ -5808,8 +5825,10 @@ paths:
           - ENVIRONMENT
           - CLUSTER
           - CONNECTOR
+          - TOPIC
           - FLINK_COMPUTE_POOL
           - FLINK_STATEMENT
+          - CONNECTOR__CUSTOM_CONNECTOR
         style: form
       - description: A pagination size for collection requests.
         explode: true
@@ -7525,11 +7544,14 @@ paths:
         schema:
           type: string
           x-extensible-enum:
+          - ORGANIZATION
           - ENVIRONMENT
           - CLUSTER
           - CONNECTOR
+          - TOPIC
           - FLINK_COMPUTE_POOL
           - FLINK_STATEMENT
+          - CONNECTOR__CUSTOM_CONNECTOR
         style: form
       - description: A pagination size for collection requests.
         explode: true
@@ -8117,6 +8139,8 @@ paths:
       security:
       - cloud-api-key: []
       - confluent-sts-access-token: []
+      - confluent_auth:
+        - None
       summary: List of User Notifications
       tags:
       - User Notifications (notifications/v1)
@@ -8427,6 +8451,8 @@ paths:
       security:
       - cloud-api-key: []
       - confluent-sts-access-token: []
+      - confluent_auth:
+        - None
       summary: Read a User Notification
       tags:
       - User Notifications (notifications/v1)
@@ -8793,6 +8819,8 @@ paths:
       security:
       - cloud-api-key: []
       - confluent-sts-access-token: []
+      - confluent_auth:
+        - None
       summary: Update a User Notification
       tags:
       - User Notifications (notifications/v1)
@@ -9158,6 +9186,8 @@ paths:
       security:
       - cloud-api-key: []
       - confluent-sts-access-token: []
+      - confluent_auth:
+        - None
       summary: Mark multiple notifications read or unread
       tags:
       - User Notifications (notifications/v1)
@@ -9438,6 +9468,8 @@ paths:
       security:
       - cloud-api-key: []
       - confluent-sts-access-token: []
+      - confluent_auth:
+        - None
       summary: Get notification summary
       tags:
       - User Notifications (notifications/v1)
@@ -9829,8 +9861,8 @@ components:
       description: |-
         You can create an `Integration` to specify how we can notify you when we receive an alert/notification for
         a subscription. Please note that you can only perform create, update and delete operations for integrations
-        of type `Webhook`, `Slack` and `MsTeams`. You cannot create, update or delete integrations of type `RoleEmail`
-        and `UserEmail`.
+        of type `Webhook`, `Slack`, `MsTeams` and `PagerDuty`. You cannot create, update or delete integrations of
+        type `RoleEmail` and `UserEmail`.
 
 
         Related guide: [Cloud Notifications](https://docs.confluent.io/cloud/current/monitoring/configure-notifications.html#notifications-for-ccloud).
@@ -9991,6 +10023,33 @@ components:
           - CRITICAL
           - WARN
           - INFO
+        resource_type:
+          description: |
+            The type of resource this notification is associated with. Optional field.
+          example: CONNECTOR
+          type: string
+          x-extensible-enum:
+          - ORGANIZATION
+          - ENVIRONMENT
+          - CLUSTER
+          - CONNECTOR
+          - TOPIC
+          - FLINK_COMPUTE_POOL
+          - FLINK_STATEMENT
+          - CONNECTOR__CUSTOM_CONNECTOR
+        display_resource_type:
+          description: |
+            A coarse-grained resource type used to group notification types in the UI.
+            Optional field, set independently of resource_type.
+          example: CONNECTOR
+          type: string
+          x-extensible-enum:
+          - ORGANIZATION
+          - ENVIRONMENT
+          - CLUSTER
+          - TOPIC
+          - CONNECTOR
+          - FLINK
       type: object
     notifications.v1.ResourcePreference:
       description: |-
@@ -10050,8 +10109,10 @@ components:
           - ENVIRONMENT
           - CLUSTER
           - CONNECTOR
+          - TOPIC
           - FLINK_COMPUTE_POOL
           - FLINK_STATEMENT
+          - CONNECTOR__CUSTOM_CONNECTOR
         current_state:
           description: |
             Denotes the state of the resource preference. When the resource preference is ENABLED, the user will receive
@@ -10118,11 +10179,14 @@ components:
           example: CONNECTOR
           type: string
           x-extensible-enum:
+          - ORGANIZATION
           - ENVIRONMENT
           - CLUSTER
           - CONNECTOR
+          - TOPIC
           - FLINK_COMPUTE_POOL
           - FLINK_STATEMENT
+          - CONNECTOR__CUSTOM_CONNECTOR
         current_state:
           description: |
             Denotes the state of the resource preference. When the resource preference is ENABLED, the user will receive
@@ -10396,6 +10460,40 @@ components:
       - kind
       - user
       type: object
+    notifications.v1.PagerDutyTarget:
+      description: Target required for PagerDuty integration
+      properties:
+        kind:
+          description: Integration Type
+          enum:
+          - PagerDuty
+          example: PagerDuty
+          type: string
+        integration_key:
+          description: |
+            PagerDuty Events API v2 integration key (routing key) for the target service.
+            Write-only: accepted on create and update, never returned in responses.
+          example: e93facc04764012d7bfb002500d5d1a3
+          maxLength: 256
+          minLength: 1
+          pattern: ^[A-Za-z0-9]+$
+          type: string
+          writeOnly: true
+          x-redact: true
+        region:
+          description: |
+            The PagerDuty region hosting the integration. PagerDuty exposes no way to
+            auto-detect a routing key's region, so it must be selected explicitly.
+          example: US
+          type: string
+          x-extensible-enum:
+          - US
+          - EU
+      required:
+      - integration_key
+      - kind
+      - region
+      type: object
     notifications.v1.Target:
       description: Target for the particular integration
       discriminator:
@@ -10406,6 +10504,7 @@ components:
           Webhook: '#/components/schemas/notifications.v1.WebhookTarget'
           MsTeams: '#/components/schemas/notifications.v1.MsTeamsTarget'
           InApp: '#/components/schemas/notifications.v1.InAppTarget'
+          PagerDuty: '#/components/schemas/notifications.v1.PagerDutyTarget'
         propertyName: kind
       example:
         kind: Slack
@@ -10417,6 +10516,7 @@ components:
       - $ref: '#/components/schemas/notifications.v1.WebhookTarget'
       - $ref: '#/components/schemas/notifications.v1.MsTeamsTarget'
       - $ref: '#/components/schemas/notifications.v1.InAppTarget'
+      - $ref: '#/components/schemas/notifications.v1.PagerDutyTarget'
       x-one-of-name: NotificationsV1Target
     notifications.v1.ResourceSnapshot:
       description: |
@@ -10431,11 +10531,13 @@ components:
           type: string
           x-extensible-enum:
           - ORGANIZATION
+          - ENVIRONMENT
           - CLUSTER
           - CONNECTOR
-          - ENVIRONMENT
+          - TOPIC
           - FLINK_COMPUTE_POOL
           - FLINK_STATEMENT
+          - CONNECTOR__CUSTOM_CONNECTOR
         crn:
           description: CRN of the Confluent Cloud resource at delivery time.
           example: crn://confluent.cloud/organization=org-abc/environment=env-xyz/kafka-cluster=lkc-ds23ad
@@ -10644,8 +10746,8 @@ components:
       description: |-
         You can create an `Integration` to specify how we can notify you when we receive an alert/notification for
         a subscription. Please note that you can only perform create, update and delete operations for integrations
-        of type `Webhook`, `Slack` and `MsTeams`. You cannot create, update or delete integrations of type `RoleEmail`
-        and `UserEmail`.
+        of type `Webhook`, `Slack`, `MsTeams` and `PagerDuty`. You cannot create, update or delete integrations of
+        type `RoleEmail` and `UserEmail`.
 
 
         Related guide: [Cloud Notifications](https://docs.confluent.io/cloud/current/monitoring/configure-notifications.html#notifications-for-ccloud).
@@ -11215,11 +11317,14 @@ components:
           example: CONNECTOR
           type: string
           x-extensible-enum:
+          - ORGANIZATION
           - ENVIRONMENT
           - CLUSTER
           - CONNECTOR
+          - TOPIC
           - FLINK_COMPUTE_POOL
           - FLINK_STATEMENT
+          - CONNECTOR__CUSTOM_CONNECTOR
         current_state:
           description: |
             Denotes the state of the resource preference. When the resource preference is ENABLED, the user will receive

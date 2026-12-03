@@ -15,7 +15,7 @@
 /*
 Cloud Notifications API
 
-Using Notifications API, you can manage notifications for account, billing and service events. Additionally, you can configure how you are notified for some of the notification types. By default, notifications are sent by email to the organization’s administrator or if using RBAC, a user with the `OrganizationAdmin` role. All other RBAC roles have read-only access to notifications.  For notifications, you should understand the following terms:  **Notification Type**: The type of notification based on the Confluent Cloud event that has occured. These are categorized by Account, Billing and Licensing, Service, and more, and they can be filtered by by severity level. For example, a dedicated cluster shrink failure is a warning-level service notification type.  **Integration**: Describes the configured notification channel for sending a notification event - Email, Microsoft Teams, Slack or a generic Webhook. The default integration is email, and notifications are sent to the organization’s admin or if using RBAC, a user with the `OrganizationAdmin` role.  **Subscription**: Represents the association of a notification type to an integration channel. A customer creates subscriptions for a particular notification type and as a result is notified through the integration channels they have configured for that subscription. By default, notifications are subscribed to an email integration and emails are sent to email addresses for organization admins associated with the account.  You can view the current notification subscriptions and configure additional integrations and subscriptions to those integrations using the REST APIs. For example, you can configure a Slack integration, and then subscribe to this integration for a Kafka cluster shrink failure. You can manage notifications for account, billing and service events with the REST APIs. Additionally you can configure how you are notified for some of the notification types. By default, notifications are sent by email to the organization’s administrator or if using RBAC, a user with the OrganizationAdmin role. All other RBAC roles have read-only access to notifications.
+Using Notifications API, you can manage notifications for account, billing and service events. Additionally, you can configure how you are notified for some of the notification types. By default, notifications are sent by email to the organization’s administrator or if using RBAC, a user with the `OrganizationAdmin` role. All other RBAC roles have read-only access to notifications.  For notifications, you should understand the following terms:  **Notification Type**: The type of notification based on the Confluent Cloud event that has occured. These are categorized by Account, Billing and Licensing, Service, and more, and they can be filtered by by severity level. For example, a dedicated cluster shrink failure is a warning-level service notification type.  **Integration**: Describes the configured notification channel for sending a notification event - Email, Microsoft Teams, Slack, PagerDuty or a generic Webhook. The default integration is email, and notifications are sent to the organization’s admin or if using RBAC, a user with the `OrganizationAdmin` role.  **Subscription**: Represents the association of a notification type to an integration channel. A customer creates subscriptions for a particular notification type and as a result is notified through the integration channels they have configured for that subscription. By default, notifications are subscribed to an email integration and emails are sent to email addresses for organization admins associated with the account.  You can view the current notification subscriptions and configure additional integrations and subscriptions to those integrations using the REST APIs. For example, you can configure a Slack integration, and then subscribe to this integration for a Kafka cluster shrink failure. You can manage notifications for account, billing and service events with the REST APIs. Additionally you can configure how you are notified for some of the notification types. By default, notifications are sent by email to the organization’s administrator or if using RBAC, a user with the OrganizationAdmin role. All other RBAC roles have read-only access to notifications.
 
 API version: 0.1.0
 Contact: engagement-platform@confluent.io
@@ -28,9 +28,6 @@ package v1
 import (
 	"bytes"
 	"encoding/json"
-)
-
-import (
 	"reflect"
 )
 
@@ -55,6 +52,10 @@ type NotificationsV1NotificationType struct {
 	IsIncludedInPlan *bool `json:"is_included_in_plan,omitempty"`
 	// Severity indicates the impact of this notification. - CRITICAL: a high impact notification which needs immediate attention. - WARN: a warning notification which can be addressed now or later. - INFO: an informational notification.
 	Severity *string `json:"severity,omitempty"`
+	// The type of resource this notification is associated with. Optional field.
+	ResourceType *string `json:"resource_type,omitempty"`
+	// A coarse-grained resource type used to group notification types in the UI. Optional field, set independently of resource_type.
+	DisplayResourceType *string `json:"display_resource_type,omitempty"`
 }
 
 // NewNotificationsV1NotificationType instantiates a new NotificationsV1NotificationType object
@@ -394,6 +395,70 @@ func (o *NotificationsV1NotificationType) SetSeverity(v string) {
 	o.Severity = &v
 }
 
+// GetResourceType returns the ResourceType field value if set, zero value otherwise.
+func (o *NotificationsV1NotificationType) GetResourceType() string {
+	if o == nil || o.ResourceType == nil {
+		var ret string
+		return ret
+	}
+	return *o.ResourceType
+}
+
+// GetResourceTypeOk returns a tuple with the ResourceType field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *NotificationsV1NotificationType) GetResourceTypeOk() (*string, bool) {
+	if o == nil || o.ResourceType == nil {
+		return nil, false
+	}
+	return o.ResourceType, true
+}
+
+// HasResourceType returns a boolean if a field has been set.
+func (o *NotificationsV1NotificationType) HasResourceType() bool {
+	if o != nil && o.ResourceType != nil {
+		return true
+	}
+
+	return false
+}
+
+// SetResourceType gets a reference to the given string and assigns it to the ResourceType field.
+func (o *NotificationsV1NotificationType) SetResourceType(v string) {
+	o.ResourceType = &v
+}
+
+// GetDisplayResourceType returns the DisplayResourceType field value if set, zero value otherwise.
+func (o *NotificationsV1NotificationType) GetDisplayResourceType() string {
+	if o == nil || o.DisplayResourceType == nil {
+		var ret string
+		return ret
+	}
+	return *o.DisplayResourceType
+}
+
+// GetDisplayResourceTypeOk returns a tuple with the DisplayResourceType field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *NotificationsV1NotificationType) GetDisplayResourceTypeOk() (*string, bool) {
+	if o == nil || o.DisplayResourceType == nil {
+		return nil, false
+	}
+	return o.DisplayResourceType, true
+}
+
+// HasDisplayResourceType returns a boolean if a field has been set.
+func (o *NotificationsV1NotificationType) HasDisplayResourceType() bool {
+	if o != nil && o.DisplayResourceType != nil {
+		return true
+	}
+
+	return false
+}
+
+// SetDisplayResourceType gets a reference to the given string and assigns it to the DisplayResourceType field.
+func (o *NotificationsV1NotificationType) SetDisplayResourceType(v string) {
+	o.DisplayResourceType = &v
+}
+
 // Redact resets all sensitive fields to their zero value.
 func (o *NotificationsV1NotificationType) Redact() {
 	o.recurseRedact(o.ApiVersion)
@@ -406,6 +471,8 @@ func (o *NotificationsV1NotificationType) Redact() {
 	o.recurseRedact(o.SubscriptionPriority)
 	o.recurseRedact(o.IsIncludedInPlan)
 	o.recurseRedact(o.Severity)
+	o.recurseRedact(o.ResourceType)
+	o.recurseRedact(o.DisplayResourceType)
 }
 
 func (o *NotificationsV1NotificationType) recurseRedact(v interface{}) {
@@ -469,6 +536,12 @@ func (o NotificationsV1NotificationType) MarshalJSON() ([]byte, error) {
 	}
 	if o.Severity != nil {
 		toSerialize["severity"] = o.Severity
+	}
+	if o.ResourceType != nil {
+		toSerialize["resource_type"] = o.ResourceType
+	}
+	if o.DisplayResourceType != nil {
+		toSerialize["display_resource_type"] = o.DisplayResourceType
 	}
 	buffer := &bytes.Buffer{}
 	encoder := json.NewEncoder(buffer)
