@@ -14,7 +14,7 @@ by by severity level. For example, a dedicated cluster shrink failure is a warni
 notification type.
 
 **Integration**: Describes the configured notification channel for sending a notification
-event - Email, Microsoft Teams, Slack or a generic Webhook. The default integration is email, and
+event - Email, Microsoft Teams, Slack, PagerDuty or a generic Webhook. The default integration is email, and
 notifications are sent to the organization’s admin or if using RBAC, a user with the `OrganizationAdmin` role.
 
 **Subscription**: Represents the association of a notification type to an integration channel.
@@ -112,8 +112,8 @@ Class | Method | HTTP request | Description
 *IntegrationsNotificationsV1Api* | [**CreateNotificationsV1Integration**](docs/IntegrationsNotificationsV1Api.md#createnotificationsv1integration) | **Post** /notifications/v1/integrations | Create an Integration
 *IntegrationsNotificationsV1Api* | [**DeleteNotificationsV1Integration**](docs/IntegrationsNotificationsV1Api.md#deletenotificationsv1integration) | **Delete** /notifications/v1/integrations/{id} | Delete an Integration
 *IntegrationsNotificationsV1Api* | [**GetNotificationsV1Integration**](docs/IntegrationsNotificationsV1Api.md#getnotificationsv1integration) | **Get** /notifications/v1/integrations/{id} | Read an Integration
-*IntegrationsNotificationsV1Api* | [**ListNotificationsV1Integrations**](docs/IntegrationsNotificationsV1Api.md#listnotificationsv1integrations) | **Get** /notifications/v1/integrations | List of Integrations
-*IntegrationsNotificationsV1Api* | [**TestNotificationsV1Integration**](docs/IntegrationsNotificationsV1Api.md#testnotificationsv1integration) | **Post** /notifications/v1/integrations:test | Test a Webhook, Slack or Microsoft Teams integration
+*IntegrationsNotificationsV1Api* | [**ListNotificationsV1Integrations**](docs/IntegrationsNotificationsV1Api.md#listnotificationsv1integrations) | **Get** /notifications/v1/integrations | Retrieve a list of integrations. Optionally filter by resource and resource type.
+*IntegrationsNotificationsV1Api* | [**TestNotificationsV1Integration**](docs/IntegrationsNotificationsV1Api.md#testnotificationsv1integration) | **Post** /notifications/v1/integrations:test | Test a Webhook, Slack, Microsoft Teams or PagerDuty integration
 *IntegrationsNotificationsV1Api* | [**UpdateNotificationsV1Integration**](docs/IntegrationsNotificationsV1Api.md#updatenotificationsv1integration) | **Patch** /notifications/v1/integrations/{id} | Update an Integration
 *NotificationTypesNotificationsV1Api* | [**GetNotificationsV1NotificationType**](docs/NotificationTypesNotificationsV1Api.md#getnotificationsv1notificationtype) | **Get** /notifications/v1/notification-types/{id} | Read a Notification Type
 *NotificationTypesNotificationsV1Api* | [**ListNotificationsV1NotificationTypes**](docs/NotificationTypesNotificationsV1Api.md#listnotificationsv1notificationtypes) | **Get** /notifications/v1/notification-types | Retrieve a list of all notification types for the resource type.
@@ -154,6 +154,7 @@ Class | Method | HTTP request | Description
  - [NotificationsV1NotificationAction](docs/NotificationsV1NotificationAction.md)
  - [NotificationsV1NotificationType](docs/NotificationsV1NotificationType.md)
  - [NotificationsV1NotificationTypeList](docs/NotificationsV1NotificationTypeList.md)
+ - [NotificationsV1PagerDutyTarget](docs/NotificationsV1PagerDutyTarget.md)
  - [NotificationsV1RecommendedActions](docs/NotificationsV1RecommendedActions.md)
  - [NotificationsV1ResourcePreference](docs/NotificationsV1ResourcePreference.md)
  - [NotificationsV1ResourceSnapshot](docs/NotificationsV1ResourceSnapshot.md)

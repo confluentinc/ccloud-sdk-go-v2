@@ -14,6 +14,8 @@ Name | Type | Description | Notes
 **SubscriptionPriority** | Pointer to **string** | Indicates whether the notification is auto-subscribed and if the user can opt-out. - REQUIRED: the user is auto-subscribed to this notification and can&#39;t opt-out. - RECOMMENDED: the user is auto-subscribed to this notification and can opt-out. - OPTIONAL: the user is not auto-subscribed to this notification but can explicitly subscribe to it.  | [optional] 
 **IsIncludedInPlan** | Pointer to **bool** | Whether this notification is available to subscribe or not as per the user&#39;s current billing plan.  | [optional] 
 **Severity** | Pointer to **string** | Severity indicates the impact of this notification. - CRITICAL: a high impact notification which needs immediate attention. - WARN: a warning notification which can be addressed now or later. - INFO: an informational notification.  | [optional] 
+**ResourceType** | Pointer to **string** | The type of resource this notification is associated with. Optional field.  | [optional] 
+**DisplayResourceType** | Pointer to **string** | A coarse-grained resource type used to group notification types in the UI. Optional field, set independently of resource_type.  | [optional] 
 
 ## Methods
 
@@ -283,6 +285,56 @@ SetSeverity sets Severity field to given value.
 `func (o *NotificationsV1NotificationType) HasSeverity() bool`
 
 HasSeverity returns a boolean if a field has been set.
+
+### GetResourceType
+
+`func (o *NotificationsV1NotificationType) GetResourceType() string`
+
+GetResourceType returns the ResourceType field if non-nil, zero value otherwise.
+
+### GetResourceTypeOk
+
+`func (o *NotificationsV1NotificationType) GetResourceTypeOk() (*string, bool)`
+
+GetResourceTypeOk returns a tuple with the ResourceType field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetResourceType
+
+`func (o *NotificationsV1NotificationType) SetResourceType(v string)`
+
+SetResourceType sets ResourceType field to given value.
+
+### HasResourceType
+
+`func (o *NotificationsV1NotificationType) HasResourceType() bool`
+
+HasResourceType returns a boolean if a field has been set.
+
+### GetDisplayResourceType
+
+`func (o *NotificationsV1NotificationType) GetDisplayResourceType() string`
+
+GetDisplayResourceType returns the DisplayResourceType field if non-nil, zero value otherwise.
+
+### GetDisplayResourceTypeOk
+
+`func (o *NotificationsV1NotificationType) GetDisplayResourceTypeOk() (*string, bool)`
+
+GetDisplayResourceTypeOk returns a tuple with the DisplayResourceType field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetDisplayResourceType
+
+`func (o *NotificationsV1NotificationType) SetDisplayResourceType(v string)`
+
+SetDisplayResourceType sets DisplayResourceType field to given value.
+
+### HasDisplayResourceType
+
+`func (o *NotificationsV1NotificationType) HasDisplayResourceType() bool`
+
+HasDisplayResourceType returns a boolean if a field has been set.
 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
