@@ -7,8 +7,8 @@ Method | HTTP request | Description
 [**CreateNotificationsV1Integration**](IntegrationsNotificationsV1Api.md#CreateNotificationsV1Integration) | **Post** /notifications/v1/integrations | Create an Integration
 [**DeleteNotificationsV1Integration**](IntegrationsNotificationsV1Api.md#DeleteNotificationsV1Integration) | **Delete** /notifications/v1/integrations/{id} | Delete an Integration
 [**GetNotificationsV1Integration**](IntegrationsNotificationsV1Api.md#GetNotificationsV1Integration) | **Get** /notifications/v1/integrations/{id} | Read an Integration
-[**ListNotificationsV1Integrations**](IntegrationsNotificationsV1Api.md#ListNotificationsV1Integrations) | **Get** /notifications/v1/integrations | List of Integrations
-[**TestNotificationsV1Integration**](IntegrationsNotificationsV1Api.md#TestNotificationsV1Integration) | **Post** /notifications/v1/integrations:test | Test a Webhook, Slack or Microsoft Teams integration
+[**ListNotificationsV1Integrations**](IntegrationsNotificationsV1Api.md#ListNotificationsV1Integrations) | **Get** /notifications/v1/integrations | Retrieve a list of integrations. Optionally filter by resource and resource type.
+[**TestNotificationsV1Integration**](IntegrationsNotificationsV1Api.md#TestNotificationsV1Integration) | **Post** /notifications/v1/integrations:test | Test a Webhook, Slack, Microsoft Teams or PagerDuty integration
 [**UpdateNotificationsV1Integration**](IntegrationsNotificationsV1Api.md#UpdateNotificationsV1Integration) | **Patch** /notifications/v1/integrations/{id} | Update an Integration
 
 
@@ -219,9 +219,9 @@ Name | Type | Description  | Notes
 
 ## ListNotificationsV1Integrations
 
-> NotificationsV1IntegrationList ListNotificationsV1Integrations(ctx).PageSize(pageSize).PageToken(pageToken).Execute()
+> NotificationsV1IntegrationList ListNotificationsV1Integrations(ctx).Resource(resource).ResourceType(resourceType).PageSize(pageSize).PageToken(pageToken).Execute()
 
-List of Integrations
+Retrieve a list of integrations. Optionally filter by resource and resource type.
 
 
 
@@ -238,12 +238,14 @@ import (
 )
 
 func main() {
+    resource := "resource_example" // string | Confluent Cloud resource definition (optional)
+    resourceType := "resourceType_example" // string | Confluent Cloud resource type (optional)
     pageSize := int32(56) // int32 | A pagination size for collection requests. (optional) (default to 100)
     pageToken := "pageToken_example" // string | An opaque pagination token for collection requests. (optional)
 
     configuration := openapiclient.NewConfiguration()
     api_client := openapiclient.NewAPIClient(configuration)
-    resp, r, err := api_client.IntegrationsNotificationsV1Api.ListNotificationsV1Integrations(context.Background()).PageSize(pageSize).PageToken(pageToken).Execute()
+    resp, r, err := api_client.IntegrationsNotificationsV1Api.ListNotificationsV1Integrations(context.Background()).Resource(resource).ResourceType(resourceType).PageSize(pageSize).PageToken(pageToken).Execute()
     if err != nil {
         fmt.Fprintf(os.Stderr, "Error when calling `IntegrationsNotificationsV1Api.ListNotificationsV1Integrations``: %v\n", err)
         fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -264,6 +266,8 @@ Other parameters are passed through a pointer to a apiListNotificationsV1Integra
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
+ **resource** | **string** | Confluent Cloud resource definition | 
+ **resourceType** | **string** | Confluent Cloud resource type | 
  **pageSize** | **int32** | A pagination size for collection requests. | [default to 100]
  **pageToken** | **string** | An opaque pagination token for collection requests. | 
 
@@ -289,7 +293,7 @@ Name | Type | Description  | Notes
 
 > TestNotificationsV1Integration(ctx).NotificationsV1Integration(notificationsV1Integration).Execute()
 
-Test a Webhook, Slack or Microsoft Teams integration
+Test a Webhook, Slack, Microsoft Teams or PagerDuty integration
 
 
 

@@ -15,7 +15,7 @@
 /*
 Cloud Notifications API
 
-Using Notifications API, you can manage notifications for account, billing and service events. Additionally, you can configure how you are notified for some of the notification types. By default, notifications are sent by email to the organization’s administrator or if using RBAC, a user with the `OrganizationAdmin` role. All other RBAC roles have read-only access to notifications.  For notifications, you should understand the following terms:  **Notification Type**: The type of notification based on the Confluent Cloud event that has occured. These are categorized by Account, Billing and Licensing, Service, and more, and they can be filtered by by severity level. For example, a dedicated cluster shrink failure is a warning-level service notification type.  **Integration**: Describes the configured notification channel for sending a notification event - Email, Microsoft Teams, Slack or a generic Webhook. The default integration is email, and notifications are sent to the organization’s admin or if using RBAC, a user with the `OrganizationAdmin` role.  **Subscription**: Represents the association of a notification type to an integration channel. A customer creates subscriptions for a particular notification type and as a result is notified through the integration channels they have configured for that subscription. By default, notifications are subscribed to an email integration and emails are sent to email addresses for organization admins associated with the account.  You can view the current notification subscriptions and configure additional integrations and subscriptions to those integrations using the REST APIs. For example, you can configure a Slack integration, and then subscribe to this integration for a Kafka cluster shrink failure. You can manage notifications for account, billing and service events with the REST APIs. Additionally you can configure how you are notified for some of the notification types. By default, notifications are sent by email to the organization’s administrator or if using RBAC, a user with the OrganizationAdmin role. All other RBAC roles have read-only access to notifications.
+Using Notifications API, you can manage notifications for account, billing and service events. Additionally, you can configure how you are notified for some of the notification types. By default, notifications are sent by email to the organization’s administrator or if using RBAC, a user with the `OrganizationAdmin` role. All other RBAC roles have read-only access to notifications.  For notifications, you should understand the following terms:  **Notification Type**: The type of notification based on the Confluent Cloud event that has occured. These are categorized by Account, Billing and Licensing, Service, and more, and they can be filtered by by severity level. For example, a dedicated cluster shrink failure is a warning-level service notification type.  **Integration**: Describes the configured notification channel for sending a notification event - Email, Microsoft Teams, Slack, PagerDuty or a generic Webhook. The default integration is email, and notifications are sent to the organization’s admin or if using RBAC, a user with the `OrganizationAdmin` role.  **Subscription**: Represents the association of a notification type to an integration channel. A customer creates subscriptions for a particular notification type and as a result is notified through the integration channels they have configured for that subscription. By default, notifications are subscribed to an email integration and emails are sent to email addresses for organization admins associated with the account.  You can view the current notification subscriptions and configure additional integrations and subscriptions to those integrations using the REST APIs. For example, you can configure a Slack integration, and then subscribe to this integration for a Kafka cluster shrink failure. You can manage notifications for account, billing and service events with the REST APIs. Additionally you can configure how you are notified for some of the notification types. By default, notifications are sent by email to the organization’s administrator or if using RBAC, a user with the OrganizationAdmin role. All other RBAC roles have read-only access to notifications.
 
 API version: 0.1.0
 Contact: engagement-platform@confluent.io
@@ -35,6 +35,7 @@ import (
 type NotificationsV1Target struct {
 	NotificationsV1InAppTarget     *NotificationsV1InAppTarget
 	NotificationsV1MsTeamsTarget   *NotificationsV1MsTeamsTarget
+	NotificationsV1PagerDutyTarget *NotificationsV1PagerDutyTarget
 	NotificationsV1RoleEmailTarget *NotificationsV1RoleEmailTarget
 	NotificationsV1SlackTarget     *NotificationsV1SlackTarget
 	NotificationsV1UserEmailTarget *NotificationsV1UserEmailTarget
@@ -49,6 +50,11 @@ func NotificationsV1InAppTargetAsNotificationsV1Target(v *NotificationsV1InAppTa
 // NotificationsV1MsTeamsTargetAsNotificationsV1Target is a convenience function that returns NotificationsV1MsTeamsTarget wrapped in NotificationsV1Target
 func NotificationsV1MsTeamsTargetAsNotificationsV1Target(v *NotificationsV1MsTeamsTarget) NotificationsV1Target {
 	return NotificationsV1Target{NotificationsV1MsTeamsTarget: v}
+}
+
+// NotificationsV1PagerDutyTargetAsNotificationsV1Target is a convenience function that returns NotificationsV1PagerDutyTarget wrapped in NotificationsV1Target
+func NotificationsV1PagerDutyTargetAsNotificationsV1Target(v *NotificationsV1PagerDutyTarget) NotificationsV1Target {
+	return NotificationsV1Target{NotificationsV1PagerDutyTarget: v}
 }
 
 // NotificationsV1RoleEmailTargetAsNotificationsV1Target is a convenience function that returns NotificationsV1RoleEmailTarget wrapped in NotificationsV1Target
@@ -102,6 +108,18 @@ func (dst *NotificationsV1Target) UnmarshalJSON(data []byte) error {
 		} else {
 			dst.NotificationsV1MsTeamsTarget = nil
 			return fmt.Errorf("Failed to unmarshal NotificationsV1Target as NotificationsV1MsTeamsTarget: %s", err.Error())
+		}
+	}
+
+	// check if the discriminator value is 'PagerDuty'
+	if jsonDict["kind"] == "PagerDuty" {
+		// try to unmarshal JSON data into NotificationsV1PagerDutyTarget
+		err = json.Unmarshal(data, &dst.NotificationsV1PagerDutyTarget)
+		if err == nil {
+			return nil // data stored in dst.NotificationsV1PagerDutyTarget, return on the first match
+		} else {
+			dst.NotificationsV1PagerDutyTarget = nil
+			return fmt.Errorf("Failed to unmarshal NotificationsV1Target as NotificationsV1PagerDutyTarget: %s", err.Error())
 		}
 	}
 
@@ -177,6 +195,18 @@ func (dst *NotificationsV1Target) UnmarshalJSON(data []byte) error {
 		}
 	}
 
+	// check if the discriminator value is 'notifications.v1.PagerDutyTarget'
+	if jsonDict["kind"] == "notifications.v1.PagerDutyTarget" {
+		// try to unmarshal JSON data into NotificationsV1PagerDutyTarget
+		err = json.Unmarshal(data, &dst.NotificationsV1PagerDutyTarget)
+		if err == nil {
+			return nil // data stored in dst.NotificationsV1PagerDutyTarget, return on the first match
+		} else {
+			dst.NotificationsV1PagerDutyTarget = nil
+			return fmt.Errorf("Failed to unmarshal NotificationsV1Target as NotificationsV1PagerDutyTarget: %s", err.Error())
+		}
+	}
+
 	// check if the discriminator value is 'notifications.v1.RoleEmailTarget'
 	if jsonDict["kind"] == "notifications.v1.RoleEmailTarget" {
 		// try to unmarshal JSON data into NotificationsV1RoleEmailTarget
@@ -246,6 +276,14 @@ func (src NotificationsV1Target) MarshalJSON() ([]byte, error) {
 		return buffer.Bytes(), err
 	}
 
+	if src.NotificationsV1PagerDutyTarget != nil {
+		buffer := &bytes.Buffer{}
+		encoder := json.NewEncoder(buffer)
+		encoder.SetEscapeHTML(false)
+		err := encoder.Encode(&src.NotificationsV1PagerDutyTarget)
+		return buffer.Bytes(), err
+	}
+
 	if src.NotificationsV1RoleEmailTarget != nil {
 		buffer := &bytes.Buffer{}
 		encoder := json.NewEncoder(buffer)
@@ -289,6 +327,10 @@ func (obj *NotificationsV1Target) GetActualInstance() interface{} {
 
 	if obj.NotificationsV1MsTeamsTarget != nil {
 		return obj.NotificationsV1MsTeamsTarget
+	}
+
+	if obj.NotificationsV1PagerDutyTarget != nil {
+		return obj.NotificationsV1PagerDutyTarget
 	}
 
 	if obj.NotificationsV1RoleEmailTarget != nil {
