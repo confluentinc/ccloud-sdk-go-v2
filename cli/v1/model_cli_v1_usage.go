@@ -75,6 +75,16 @@ type CliV1Usage struct {
 	CiProviders *[]string `json:"ci_providers,omitempty"`
 	// Revision identifier of the fingerprint tables used to produce the other agent-detection fields
 	AgentTables *string `json:"agent_tables,omitempty"`
+	// How many times the command's Confluent Cloud API requests were retried, in total: every attempt after a request's first, whatever caused it, such as an HTTP 429, a 5xx response, or a connection error. 0 when nothing was retried.  Absent from reports sent by CLI versions that predate this attribute, which do not report retries.
+	RetryCount *int32 `json:"retry_count,omitempty"`
+	// If at least one of the command's API requests stopped because it had no retries left, so the CLI gave up on it. When `retry_count` is greater than 0 and this is `false`, the retries did not run out; the command can still have failed for another reason, which `error` reports.  A request cut short because the command was interrupted while it waited to retry, such as on Ctrl-C, does not count as exhausted.
+	RetriesExhausted *bool `json:"retries_exhausted,omitempty"`
+	// If at least one of the command's API requests stopped without retrying because the server's `Retry-After` header, on an HTTP 429 or 503 response, asked for a longer wait than the CLI allows, so the CLI returned the error instead of waiting. Such a request does not count as exhausted.
+	RetryAfterTooLong *bool `json:"retry_after_too_long,omitempty"`
+	// The HTTP status code that last caused a retry of the request described by `retry_endpoint`, such as 429 or 503, or the status whose `Retry-After` was too long. 0 if that attempt received no response, such as on a connection error.  The request described is the first one that exhausted its retries, or if none did, the first one that stopped on a long `Retry-After`, or if none did, the first one that was retried. Omitted when nothing was retried and no request stopped on a long `Retry-After`.
+	RetryStatusCode *int32 `json:"retry_status_code,omitempty"`
+	// The Confluent Cloud API endpoint of the request that `retry_status_code` describes, named by its HTTP method followed by the API group, version, and top-level collection of its path, such as `GET cmk/v2/clusters`. Omitted when nothing was retried and no request stopped on a long `Retry-After`.  No value taken from the request is reported: path segments after the top-level collection, which hold resource IDs and names, and the query string are dropped. A path that does not start with an API group and version, such as a Schema Registry path, is reported as the method followed by `other`.
+	RetryEndpoint *string `json:"retry_endpoint,omitempty"`
 }
 
 // NewCliV1Usage instantiates a new CliV1Usage object
@@ -734,6 +744,166 @@ func (o *CliV1Usage) SetAgentTables(v string) {
 	o.AgentTables = &v
 }
 
+// GetRetryCount returns the RetryCount field value if set, zero value otherwise.
+func (o *CliV1Usage) GetRetryCount() int32 {
+	if o == nil || o.RetryCount == nil {
+		var ret int32
+		return ret
+	}
+	return *o.RetryCount
+}
+
+// GetRetryCountOk returns a tuple with the RetryCount field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CliV1Usage) GetRetryCountOk() (*int32, bool) {
+	if o == nil || o.RetryCount == nil {
+		return nil, false
+	}
+	return o.RetryCount, true
+}
+
+// HasRetryCount returns a boolean if a field has been set.
+func (o *CliV1Usage) HasRetryCount() bool {
+	if o != nil && o.RetryCount != nil {
+		return true
+	}
+
+	return false
+}
+
+// SetRetryCount gets a reference to the given int32 and assigns it to the RetryCount field.
+func (o *CliV1Usage) SetRetryCount(v int32) {
+	o.RetryCount = &v
+}
+
+// GetRetriesExhausted returns the RetriesExhausted field value if set, zero value otherwise.
+func (o *CliV1Usage) GetRetriesExhausted() bool {
+	if o == nil || o.RetriesExhausted == nil {
+		var ret bool
+		return ret
+	}
+	return *o.RetriesExhausted
+}
+
+// GetRetriesExhaustedOk returns a tuple with the RetriesExhausted field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CliV1Usage) GetRetriesExhaustedOk() (*bool, bool) {
+	if o == nil || o.RetriesExhausted == nil {
+		return nil, false
+	}
+	return o.RetriesExhausted, true
+}
+
+// HasRetriesExhausted returns a boolean if a field has been set.
+func (o *CliV1Usage) HasRetriesExhausted() bool {
+	if o != nil && o.RetriesExhausted != nil {
+		return true
+	}
+
+	return false
+}
+
+// SetRetriesExhausted gets a reference to the given bool and assigns it to the RetriesExhausted field.
+func (o *CliV1Usage) SetRetriesExhausted(v bool) {
+	o.RetriesExhausted = &v
+}
+
+// GetRetryAfterTooLong returns the RetryAfterTooLong field value if set, zero value otherwise.
+func (o *CliV1Usage) GetRetryAfterTooLong() bool {
+	if o == nil || o.RetryAfterTooLong == nil {
+		var ret bool
+		return ret
+	}
+	return *o.RetryAfterTooLong
+}
+
+// GetRetryAfterTooLongOk returns a tuple with the RetryAfterTooLong field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CliV1Usage) GetRetryAfterTooLongOk() (*bool, bool) {
+	if o == nil || o.RetryAfterTooLong == nil {
+		return nil, false
+	}
+	return o.RetryAfterTooLong, true
+}
+
+// HasRetryAfterTooLong returns a boolean if a field has been set.
+func (o *CliV1Usage) HasRetryAfterTooLong() bool {
+	if o != nil && o.RetryAfterTooLong != nil {
+		return true
+	}
+
+	return false
+}
+
+// SetRetryAfterTooLong gets a reference to the given bool and assigns it to the RetryAfterTooLong field.
+func (o *CliV1Usage) SetRetryAfterTooLong(v bool) {
+	o.RetryAfterTooLong = &v
+}
+
+// GetRetryStatusCode returns the RetryStatusCode field value if set, zero value otherwise.
+func (o *CliV1Usage) GetRetryStatusCode() int32 {
+	if o == nil || o.RetryStatusCode == nil {
+		var ret int32
+		return ret
+	}
+	return *o.RetryStatusCode
+}
+
+// GetRetryStatusCodeOk returns a tuple with the RetryStatusCode field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CliV1Usage) GetRetryStatusCodeOk() (*int32, bool) {
+	if o == nil || o.RetryStatusCode == nil {
+		return nil, false
+	}
+	return o.RetryStatusCode, true
+}
+
+// HasRetryStatusCode returns a boolean if a field has been set.
+func (o *CliV1Usage) HasRetryStatusCode() bool {
+	if o != nil && o.RetryStatusCode != nil {
+		return true
+	}
+
+	return false
+}
+
+// SetRetryStatusCode gets a reference to the given int32 and assigns it to the RetryStatusCode field.
+func (o *CliV1Usage) SetRetryStatusCode(v int32) {
+	o.RetryStatusCode = &v
+}
+
+// GetRetryEndpoint returns the RetryEndpoint field value if set, zero value otherwise.
+func (o *CliV1Usage) GetRetryEndpoint() string {
+	if o == nil || o.RetryEndpoint == nil {
+		var ret string
+		return ret
+	}
+	return *o.RetryEndpoint
+}
+
+// GetRetryEndpointOk returns a tuple with the RetryEndpoint field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CliV1Usage) GetRetryEndpointOk() (*string, bool) {
+	if o == nil || o.RetryEndpoint == nil {
+		return nil, false
+	}
+	return o.RetryEndpoint, true
+}
+
+// HasRetryEndpoint returns a boolean if a field has been set.
+func (o *CliV1Usage) HasRetryEndpoint() bool {
+	if o != nil && o.RetryEndpoint != nil {
+		return true
+	}
+
+	return false
+}
+
+// SetRetryEndpoint gets a reference to the given string and assigns it to the RetryEndpoint field.
+func (o *CliV1Usage) SetRetryEndpoint(v string) {
+	o.RetryEndpoint = &v
+}
+
 // Redact resets all sensitive fields to their zero value.
 func (o *CliV1Usage) Redact() {
 	o.recurseRedact(o.ApiVersion)
@@ -756,6 +926,11 @@ func (o *CliV1Usage) Redact() {
 	o.recurseRedact(o.CmdWrappers)
 	o.recurseRedact(o.CiProviders)
 	o.recurseRedact(o.AgentTables)
+	o.recurseRedact(o.RetryCount)
+	o.recurseRedact(o.RetriesExhausted)
+	o.recurseRedact(o.RetryAfterTooLong)
+	o.recurseRedact(o.RetryStatusCode)
+	o.recurseRedact(o.RetryEndpoint)
 }
 
 func (o *CliV1Usage) recurseRedact(v interface{}) {
@@ -849,6 +1024,21 @@ func (o CliV1Usage) MarshalJSON() ([]byte, error) {
 	}
 	if o.AgentTables != nil {
 		toSerialize["agent_tables"] = o.AgentTables
+	}
+	if o.RetryCount != nil {
+		toSerialize["retry_count"] = o.RetryCount
+	}
+	if o.RetriesExhausted != nil {
+		toSerialize["retries_exhausted"] = o.RetriesExhausted
+	}
+	if o.RetryAfterTooLong != nil {
+		toSerialize["retry_after_too_long"] = o.RetryAfterTooLong
+	}
+	if o.RetryStatusCode != nil {
+		toSerialize["retry_status_code"] = o.RetryStatusCode
+	}
+	if o.RetryEndpoint != nil {
+		toSerialize["retry_endpoint"] = o.RetryEndpoint
 	}
 	buffer := &bytes.Buffer{}
 	encoder := json.NewEncoder(buffer)
