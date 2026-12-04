@@ -516,13 +516,13 @@ paths:
             --url https://api.confluent.cloud/cli/v1/usages \
             --header 'Authorization: Basic REPLACE_BASIC_AUTH' \
             --header 'content-type: application/json' \
-            --data '{"os":"darwin","arch":"amd64","version":"v2.7.0","command":"confluent kafka cluster create","flags":["cloud","region"],"error":true,"stack_frames":["~/.goenv/versions/1.20.4/src/runtime/panic.go:884","github.com/confluentinc/cli/internal/cmd/command.go:171"],"agent_env_vars":["CLAUDECODE"],"agent_proc":"claude","agent_argv":"@anthropic-ai/claude-code","ide_host":"code","interactive":"ioe","chain_shape":"sasue","cmd_wrappers":["timeout"],"ci_providers":["github-actions"],"agent_tables":"builtin"}'
+            --data '{"os":"darwin","arch":"amd64","version":"v2.7.0","command":"confluent kafka cluster create","flags":["cloud","region"],"error":true,"stack_frames":["~/.goenv/versions/1.20.4/src/runtime/panic.go:884","github.com/confluentinc/cli/internal/cmd/command.go:171"],"agent_env_vars":["CLAUDECODE"],"agent_proc":"claude","agent_argv":"@anthropic-ai/claude-code","ide_host":"code","interactive":"ioe","chain_shape":"sasue","cmd_wrappers":["timeout"],"ci_providers":["github-actions"],"agent_tables":"builtin","retry_count":4,"retries_exhausted":true,"retry_after_too_long":false,"retry_status_code":429,"retry_endpoint":"GET cmk/v2/clusters"}'
       - lang: Java
         source: |-
           OkHttpClient client = new OkHttpClient();
 
           MediaType mediaType = MediaType.parse("application/json");
-          RequestBody body = RequestBody.create(mediaType, "{\"os\":\"darwin\",\"arch\":\"amd64\",\"version\":\"v2.7.0\",\"command\":\"confluent kafka cluster create\",\"flags\":[\"cloud\",\"region\"],\"error\":true,\"stack_frames\":[\"~/.goenv/versions/1.20.4/src/runtime/panic.go:884\",\"github.com/confluentinc/cli/internal/cmd/command.go:171\"],\"agent_env_vars\":[\"CLAUDECODE\"],\"agent_proc\":\"claude\",\"agent_argv\":\"@anthropic-ai/claude-code\",\"ide_host\":\"code\",\"interactive\":\"ioe\",\"chain_shape\":\"sasue\",\"cmd_wrappers\":[\"timeout\"],\"ci_providers\":[\"github-actions\"],\"agent_tables\":\"builtin\"}");
+          RequestBody body = RequestBody.create(mediaType, "{\"os\":\"darwin\",\"arch\":\"amd64\",\"version\":\"v2.7.0\",\"command\":\"confluent kafka cluster create\",\"flags\":[\"cloud\",\"region\"],\"error\":true,\"stack_frames\":[\"~/.goenv/versions/1.20.4/src/runtime/panic.go:884\",\"github.com/confluentinc/cli/internal/cmd/command.go:171\"],\"agent_env_vars\":[\"CLAUDECODE\"],\"agent_proc\":\"claude\",\"agent_argv\":\"@anthropic-ai/claude-code\",\"ide_host\":\"code\",\"interactive\":\"ioe\",\"chain_shape\":\"sasue\",\"cmd_wrappers\":[\"timeout\"],\"ci_providers\":[\"github-actions\"],\"agent_tables\":\"builtin\",\"retry_count\":4,\"retries_exhausted\":true,\"retry_after_too_long\":false,\"retry_status_code\":429,\"retry_endpoint\":\"GET cmk/v2/clusters\"}");
           Request request = new Request.Builder()
             .url("https://api.confluent.cloud/cli/v1/usages")
             .post(body)
@@ -543,7 +543,9 @@ paths:
           ,\\\"agent_argv\\\":\\\"@anthropic-ai/claude-code\\\",\\\"ide_host\\\":\\\
           \"code\\\",\\\"interactive\\\":\\\"ioe\\\",\\\"chain_shape\\\":\\\"sasue\\\
           \",\\\"cmd_wrappers\\\":[\\\"timeout\\\"],\\\"ci_providers\\\":[\\\"github-actions\\\
-          \"],\\\"agent_tables\\\":\\\"builtin\\\"}\")\n\n\treq, _ := http.NewRequest(\"\
+          \"],\\\"agent_tables\\\":\\\"builtin\\\",\\\"retry_count\\\":4,\\\"retries_exhausted\\\
+          \":true,\\\"retry_after_too_long\\\":false,\\\"retry_status_code\\\":429,\\\
+          \"retry_endpoint\\\":\\\"GET cmk/v2/clusters\\\"}\")\n\n\treq, _ := http.NewRequest(\"\
           POST\", url, payload)\n\n\treq.Header.Add(\"content-type\", \"application/json\"\
           )\n\treq.Header.Add(\"Authorization\", \"Basic REPLACE_BASIC_AUTH\")\n\n\
           \tres, _ := http.DefaultClient.Do(req)\n\n\tdefer res.Body.Close()\n\tbody,\
@@ -555,7 +557,7 @@ paths:
 
           conn = http.client.HTTPSConnection("api.confluent.cloud")
 
-          payload = "{\"os\":\"darwin\",\"arch\":\"amd64\",\"version\":\"v2.7.0\",\"command\":\"confluent kafka cluster create\",\"flags\":[\"cloud\",\"region\"],\"error\":true,\"stack_frames\":[\"~/.goenv/versions/1.20.4/src/runtime/panic.go:884\",\"github.com/confluentinc/cli/internal/cmd/command.go:171\"],\"agent_env_vars\":[\"CLAUDECODE\"],\"agent_proc\":\"claude\",\"agent_argv\":\"@anthropic-ai/claude-code\",\"ide_host\":\"code\",\"interactive\":\"ioe\",\"chain_shape\":\"sasue\",\"cmd_wrappers\":[\"timeout\"],\"ci_providers\":[\"github-actions\"],\"agent_tables\":\"builtin\"}"
+          payload = "{\"os\":\"darwin\",\"arch\":\"amd64\",\"version\":\"v2.7.0\",\"command\":\"confluent kafka cluster create\",\"flags\":[\"cloud\",\"region\"],\"error\":true,\"stack_frames\":[\"~/.goenv/versions/1.20.4/src/runtime/panic.go:884\",\"github.com/confluentinc/cli/internal/cmd/command.go:171\"],\"agent_env_vars\":[\"CLAUDECODE\"],\"agent_proc\":\"claude\",\"agent_argv\":\"@anthropic-ai/claude-code\",\"ide_host\":\"code\",\"interactive\":\"ioe\",\"chain_shape\":\"sasue\",\"cmd_wrappers\":[\"timeout\"],\"ci_providers\":[\"github-actions\"],\"agent_tables\":\"builtin\",\"retry_count\":4,\"retries_exhausted\":true,\"retry_after_too_long\":false,\"retry_status_code\":429,\"retry_endpoint\":\"GET cmk/v2/clusters\"}"
 
           headers = {
               'content-type': "application/json",
@@ -615,7 +617,12 @@ paths:
             chain_shape: 'sasue',
             cmd_wrappers: ['timeout'],
             ci_providers: ['github-actions'],
-            agent_tables: 'builtin'
+            agent_tables: 'builtin',
+            retry_count: 4,
+            retries_exhausted: true,
+            retry_after_too_long: false,
+            retry_status_code: 429,
+            retry_endpoint: 'GET cmk/v2/clusters'
           }));
           req.end();
       - lang: C
@@ -630,7 +637,7 @@ paths:
           headers = curl_slist_append(headers, "Authorization: Basic REPLACE_BASIC_AUTH");
           curl_easy_setopt(hnd, CURLOPT_HTTPHEADER, headers);
 
-          curl_easy_setopt(hnd, CURLOPT_POSTFIELDS, "{\"os\":\"darwin\",\"arch\":\"amd64\",\"version\":\"v2.7.0\",\"command\":\"confluent kafka cluster create\",\"flags\":[\"cloud\",\"region\"],\"error\":true,\"stack_frames\":[\"~/.goenv/versions/1.20.4/src/runtime/panic.go:884\",\"github.com/confluentinc/cli/internal/cmd/command.go:171\"],\"agent_env_vars\":[\"CLAUDECODE\"],\"agent_proc\":\"claude\",\"agent_argv\":\"@anthropic-ai/claude-code\",\"ide_host\":\"code\",\"interactive\":\"ioe\",\"chain_shape\":\"sasue\",\"cmd_wrappers\":[\"timeout\"],\"ci_providers\":[\"github-actions\"],\"agent_tables\":\"builtin\"}");
+          curl_easy_setopt(hnd, CURLOPT_POSTFIELDS, "{\"os\":\"darwin\",\"arch\":\"amd64\",\"version\":\"v2.7.0\",\"command\":\"confluent kafka cluster create\",\"flags\":[\"cloud\",\"region\"],\"error\":true,\"stack_frames\":[\"~/.goenv/versions/1.20.4/src/runtime/panic.go:884\",\"github.com/confluentinc/cli/internal/cmd/command.go:171\"],\"agent_env_vars\":[\"CLAUDECODE\"],\"agent_proc\":\"claude\",\"agent_argv\":\"@anthropic-ai/claude-code\",\"ide_host\":\"code\",\"interactive\":\"ioe\",\"chain_shape\":\"sasue\",\"cmd_wrappers\":[\"timeout\"],\"ci_providers\":[\"github-actions\"],\"agent_tables\":\"builtin\",\"retry_count\":4,\"retries_exhausted\":true,\"retry_after_too_long\":false,\"retry_status_code\":429,\"retry_endpoint\":\"GET cmk/v2/clusters\"}");
 
           CURLcode ret = curl_easy_perform(hnd);
       - lang: C#
@@ -639,7 +646,7 @@ paths:
           var request = new RestRequest(Method.POST);
           request.AddHeader("content-type", "application/json");
           request.AddHeader("Authorization", "Basic REPLACE_BASIC_AUTH");
-          request.AddParameter("application/json", "{\"os\":\"darwin\",\"arch\":\"amd64\",\"version\":\"v2.7.0\",\"command\":\"confluent kafka cluster create\",\"flags\":[\"cloud\",\"region\"],\"error\":true,\"stack_frames\":[\"~/.goenv/versions/1.20.4/src/runtime/panic.go:884\",\"github.com/confluentinc/cli/internal/cmd/command.go:171\"],\"agent_env_vars\":[\"CLAUDECODE\"],\"agent_proc\":\"claude\",\"agent_argv\":\"@anthropic-ai/claude-code\",\"ide_host\":\"code\",\"interactive\":\"ioe\",\"chain_shape\":\"sasue\",\"cmd_wrappers\":[\"timeout\"],\"ci_providers\":[\"github-actions\"],\"agent_tables\":\"builtin\"}", ParameterType.RequestBody);
+          request.AddParameter("application/json", "{\"os\":\"darwin\",\"arch\":\"amd64\",\"version\":\"v2.7.0\",\"command\":\"confluent kafka cluster create\",\"flags\":[\"cloud\",\"region\"],\"error\":true,\"stack_frames\":[\"~/.goenv/versions/1.20.4/src/runtime/panic.go:884\",\"github.com/confluentinc/cli/internal/cmd/command.go:171\"],\"agent_env_vars\":[\"CLAUDECODE\"],\"agent_proc\":\"claude\",\"agent_argv\":\"@anthropic-ai/claude-code\",\"ide_host\":\"code\",\"interactive\":\"ioe\",\"chain_shape\":\"sasue\",\"cmd_wrappers\":[\"timeout\"],\"ci_providers\":[\"github-actions\"],\"agent_tables\":\"builtin\",\"retry_count\":4,\"retries_exhausted\":true,\"retry_after_too_long\":false,\"retry_status_code\":429,\"retry_endpoint\":\"GET cmk/v2/clusters\"}", ParameterType.RequestBody);
           IRestResponse response = client.Execute(request);
 components:
   responses:
@@ -1011,6 +1018,61 @@ components:
           description: Revision identifier of the fingerprint tables used to produce
             the other agent-detection fields
           example: builtin
+          type: string
+        retry_count:
+          description: |
+            How many times the command's Confluent Cloud API requests were retried, in total: every attempt after
+            a request's first, whatever caused it, such as an HTTP 429, a 5xx response, or a connection error. 0
+            when nothing was retried.
+
+            Absent from reports sent by CLI versions that predate this attribute, which do not report retries.
+          example: 4
+          format: int32
+          minimum: 0
+          type: integer
+        retries_exhausted:
+          description: |
+            If at least one of the command's API requests stopped because it had no retries left, so the CLI
+            gave up on it. When `retry_count` is greater than 0 and this is `false`, the retries did not run out;
+            the command can still have failed for another reason, which `error` reports.
+
+            A request cut short because the command was interrupted while it waited to retry, such as on Ctrl-C,
+            does not count as exhausted.
+          example: true
+          type: boolean
+        retry_after_too_long:
+          description: |
+            If at least one of the command's API requests stopped without retrying because the server's
+            `Retry-After` header, on an HTTP 429 or 503 response, asked for a longer wait than the CLI allows, so
+            the CLI returned the error instead of waiting. Such a request does not count as exhausted.
+          example: false
+          type: boolean
+        retry_status_code:
+          description: |
+            The HTTP status code that last caused a retry of the request described by `retry_endpoint`, such as
+            429 or 503, or the status whose `Retry-After` was too long. 0 if that attempt received no response,
+            such as on a connection error.
+
+            The request described is the first one that exhausted its retries, or if none did, the first one that
+            stopped on a long `Retry-After`, or if none did, the first one that was retried. Omitted when nothing
+            was retried and no request stopped on a long `Retry-After`.
+          example: 429
+          format: int32
+          maximum: 599
+          minimum: 0
+          type: integer
+        retry_endpoint:
+          description: |
+            The Confluent Cloud API endpoint of the request that `retry_status_code` describes, named by its HTTP
+            method followed by the API group, version, and top-level collection of its path, such as
+            `GET cmk/v2/clusters`. Omitted when nothing was retried and no request stopped on a long `Retry-After`.
+
+            No value taken from the request is reported: path segments after the top-level collection, which hold
+            resource IDs and names, and the query string are dropped. A path that does not start with an API group
+            and version, such as a Schema Registry path, is reported as the method followed by `other`.
+          example: GET cmk/v2/clusters
+          maxLength: 128
+          pattern: ^[A-Z]+ ([a-z][a-z0-9-]*/v[0-9]+[a-z0-9]*(/[a-z]+(-[a-z]+)*)?|other)$
           type: string
       type: object
     ObjectMeta:
