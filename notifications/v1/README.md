@@ -8,9 +8,9 @@ All other RBAC roles have read-only access to notifications.
 
 For notifications, you should understand the following terms:
 
-**Notification Type**: The type of notification based on the Confluent Cloud event that has occured.
+**Notification Type**: The type of notification based on the Confluent Cloud event that has occurred.
 These are categorized by Account, Billing and Licensing, Service, and more, and they can be filtered
-by by severity level. For example, a dedicated cluster shrink failure is a warning-level service
+by severity level. For example, a dedicated cluster shrink failure is a warning-level service
 notification type.
 
 **Integration**: Describes the configured notification channel for sending a notification
