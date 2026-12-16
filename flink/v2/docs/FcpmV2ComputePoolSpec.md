@@ -12,6 +12,7 @@ Name | Type | Description | Notes
 **DefaultPool** | Pointer to **bool** | The flag to indicate whether the Flink compute pool is a default compute pool or not. Only one default compute pool per environment and region is allowed.  | [optional] [default to false]
 **Environment** | Pointer to [**GlobalObjectReference**](GlobalObjectReference.md) | The environment to which this belongs. | [optional] 
 **Network** | Pointer to [**EnvScopedObjectReference**](EnvScopedObjectReference.md) | The network to which this belongs. | [optional] 
+**Byok** | Pointer to [**GlobalObjectReference**](GlobalObjectReference.md) | The Customer-Controlled Key (CCK) used for BYOK (Bring Your Own Key) encryption of the Flink compute pool. It can only be set when the compute pool is created. BYOK for Flink is available in limited regions.  | [optional] 
 
 ## Methods
 
@@ -231,6 +232,31 @@ SetNetwork sets Network field to given value.
 `func (o *FcpmV2ComputePoolSpec) HasNetwork() bool`
 
 HasNetwork returns a boolean if a field has been set.
+
+### GetByok
+
+`func (o *FcpmV2ComputePoolSpec) GetByok() GlobalObjectReference`
+
+GetByok returns the Byok field if non-nil, zero value otherwise.
+
+### GetByokOk
+
+`func (o *FcpmV2ComputePoolSpec) GetByokOk() (*GlobalObjectReference, bool)`
+
+GetByokOk returns a tuple with the Byok field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetByok
+
+`func (o *FcpmV2ComputePoolSpec) SetByok(v GlobalObjectReference)`
+
+SetByok sets Byok field to given value.
+
+### HasByok
+
+`func (o *FcpmV2ComputePoolSpec) HasByok() bool`
+
+HasByok returns a boolean if a field has been set.
 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
