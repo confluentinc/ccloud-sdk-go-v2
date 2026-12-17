@@ -1,6 +1,6 @@
 name: ccloud-sdk-go-v2
 lang: go
-lang_version: "1.26.11"
+lang_version: "1.26.12"
 git:
   enable: true
 semaphore:
