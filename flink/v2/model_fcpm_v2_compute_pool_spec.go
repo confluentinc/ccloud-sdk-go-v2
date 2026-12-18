@@ -52,6 +52,8 @@ type FcpmV2ComputePoolSpec struct {
 	Environment *GlobalObjectReference `json:"environment,omitempty"`
 	// The network to which this belongs.
 	Network *EnvScopedObjectReference `json:"network,omitempty"`
+	// The Customer-Controlled Key (CCK) used for BYOK (Bring Your Own Key) encryption of the Flink compute pool. It can only be set when the compute pool is created. BYOK for Flink is available in limited regions.
+	Byok *GlobalObjectReference `json:"byok,omitempty"`
 }
 
 // NewFcpmV2ComputePoolSpec instantiates a new FcpmV2ComputePoolSpec object
@@ -335,6 +337,38 @@ func (o *FcpmV2ComputePoolSpec) SetNetwork(v EnvScopedObjectReference) {
 	o.Network = &v
 }
 
+// GetByok returns the Byok field value if set, zero value otherwise.
+func (o *FcpmV2ComputePoolSpec) GetByok() GlobalObjectReference {
+	if o == nil || o.Byok == nil {
+		var ret GlobalObjectReference
+		return ret
+	}
+	return *o.Byok
+}
+
+// GetByokOk returns a tuple with the Byok field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *FcpmV2ComputePoolSpec) GetByokOk() (*GlobalObjectReference, bool) {
+	if o == nil || o.Byok == nil {
+		return nil, false
+	}
+	return o.Byok, true
+}
+
+// HasByok returns a boolean if a field has been set.
+func (o *FcpmV2ComputePoolSpec) HasByok() bool {
+	if o != nil && o.Byok != nil {
+		return true
+	}
+
+	return false
+}
+
+// SetByok gets a reference to the given GlobalObjectReference and assigns it to the Byok field.
+func (o *FcpmV2ComputePoolSpec) SetByok(v GlobalObjectReference) {
+	o.Byok = &v
+}
+
 // Redact resets all sensitive fields to their zero value.
 func (o *FcpmV2ComputePoolSpec) Redact() {
 	o.recurseRedact(o.DisplayName)
@@ -345,6 +379,7 @@ func (o *FcpmV2ComputePoolSpec) Redact() {
 	o.recurseRedact(o.DefaultPool)
 	o.recurseRedact(o.Environment)
 	o.recurseRedact(o.Network)
+	o.recurseRedact(o.Byok)
 }
 
 func (o *FcpmV2ComputePoolSpec) recurseRedact(v interface{}) {
@@ -402,6 +437,9 @@ func (o FcpmV2ComputePoolSpec) MarshalJSON() ([]byte, error) {
 	}
 	if o.Network != nil {
 		toSerialize["network"] = o.Network
+	}
+	if o.Byok != nil {
+		toSerialize["byok"] = o.Byok
 	}
 	buffer := &bytes.Buffer{}
 	encoder := json.NewEncoder(buffer)

@@ -14,6 +14,10 @@ info:
 servers:
 - description: Confluent Cloud production
   url: https://api.confluent.cloud
+- description: Confluent Cloud staging
+  url: https://api.stag.cpdev.cloud
+- description: Confluent Cloud development
+  url: https://api.devel.cpdev.cloud
 tags:
 - description: |-
     [![General Availability](https://img.shields.io/badge/Lifecycle%20Stage-General%20Availability-%2345c6e8)](#section/Versioning/API-Lifecycle-Policy)
@@ -126,6 +130,11 @@ paths:
                                   id: n-00000
                                   related: https://api.confluent.cloud/networking/v1/networks/n-00000
                                   resource_name: https://api.confluent.cloud/organization=9bb441c4-edef-46ac-8a41-c49e44a3fd9a/environment=env-abc123/network=n-00000
+                              byok:
+                                example:
+                                  id: cck-00000
+                                  related: https://api.confluent.cloud/byok/v1/keys/cck-00000
+                                  resource_name: https://api.confluent.cloud/organization=9bb441c4-edef-46ac-8a41-c49e44a3fd9a/key=cck-00000
                             type: object
                       type: array
                   type: object
@@ -298,6 +307,8 @@ paths:
       security:
       - cloud-api-key: []
       - confluent-sts-access-token: []
+      - confluent_auth:
+        - Describe:ComputePool
       summary: List of Compute Pools
       tags:
       - Compute Pools (fcpm/v2)
@@ -418,6 +429,9 @@ paths:
                       network:
                         example:
                           id: n-00000
+                      byok:
+                        example:
+                          id: cck-00000
                     type: object
                 type: object
       responses:
@@ -453,6 +467,11 @@ paths:
                             id: n-00000
                             related: https://api.confluent.cloud/networking/v1/networks/n-00000
                             resource_name: https://api.confluent.cloud/organization=9bb441c4-edef-46ac-8a41-c49e44a3fd9a/environment=env-abc123/network=n-00000
+                        byok:
+                          example:
+                            id: cck-00000
+                            related: https://api.confluent.cloud/byok/v1/keys/cck-00000
+                            resource_name: https://api.confluent.cloud/organization=9bb441c4-edef-46ac-8a41-c49e44a3fd9a/key=cck-00000
                       type: object
                   type: object
           description: A Compute Pool is being created.
@@ -685,6 +704,8 @@ paths:
       security:
       - cloud-api-key: []
       - confluent-sts-access-token: []
+      - confluent_auth:
+        - CreateFlinkComputePool:Environment
       summary: Create a Compute Pool
       tags:
       - Compute Pools (fcpm/v2)
@@ -695,13 +716,13 @@ paths:
             --url https://api.confluent.cloud/fcpm/v2/compute-pools \
             --header 'Authorization: Basic REPLACE_BASIC_AUTH' \
             --header 'content-type: application/json' \
-            --data '{"spec":{"display_name":"flink_compute_pool_0","cloud":"AWS","region":"us-west-1","max_cfu":5,"enable_ai":false,"default_pool":false,"environment":{"id":"env-00000"},"network":{"id":"n-00000","environment":"string"}}}'
+            --data '{"spec":{"display_name":"flink_compute_pool_0","cloud":"AWS","region":"us-west-1","max_cfu":5,"enable_ai":false,"default_pool":false,"environment":{"id":"env-00000"},"network":{"id":"n-00000","environment":"string"},"byok":{"id":"cck-00000"}}}'
       - lang: Java
         source: |-
           OkHttpClient client = new OkHttpClient();
 
           MediaType mediaType = MediaType.parse("application/json");
-          RequestBody body = RequestBody.create(mediaType, "{\"spec\":{\"display_name\":\"flink_compute_pool_0\",\"cloud\":\"AWS\",\"region\":\"us-west-1\",\"max_cfu\":5,\"enable_ai\":false,\"default_pool\":false,\"environment\":{\"id\":\"env-00000\"},\"network\":{\"id\":\"n-00000\",\"environment\":\"string\"}}}");
+          RequestBody body = RequestBody.create(mediaType, "{\"spec\":{\"display_name\":\"flink_compute_pool_0\",\"cloud\":\"AWS\",\"region\":\"us-west-1\",\"max_cfu\":5,\"enable_ai\":false,\"default_pool\":false,\"environment\":{\"id\":\"env-00000\"},\"network\":{\"id\":\"n-00000\",\"environment\":\"string\"},\"byok\":{\"id\":\"cck-00000\"}}}");
           Request request = new Request.Builder()
             .url("https://api.confluent.cloud/fcpm/v2/compute-pools")
             .post(body)
@@ -717,19 +738,20 @@ paths:
           :\\\"flink_compute_pool_0\\\",\\\"cloud\\\":\\\"AWS\\\",\\\"region\\\":\\\
           \"us-west-1\\\",\\\"max_cfu\\\":5,\\\"enable_ai\\\":false,\\\"default_pool\\\
           \":false,\\\"environment\\\":{\\\"id\\\":\\\"env-00000\\\"},\\\"network\\\
-          \":{\\\"id\\\":\\\"n-00000\\\",\\\"environment\\\":\\\"string\\\"}}}\")\n\
-          \n\treq, _ := http.NewRequest(\"POST\", url, payload)\n\n\treq.Header.Add(\"\
-          content-type\", \"application/json\")\n\treq.Header.Add(\"Authorization\"\
-          , \"Basic REPLACE_BASIC_AUTH\")\n\n\tres, _ := http.DefaultClient.Do(req)\n\
-          \n\tdefer res.Body.Close()\n\tbody, _ := ioutil.ReadAll(res.Body)\n\n\t\
-          fmt.Println(res)\n\tfmt.Println(string(body))\n\n}"
+          \":{\\\"id\\\":\\\"n-00000\\\",\\\"environment\\\":\\\"string\\\"},\\\"\
+          byok\\\":{\\\"id\\\":\\\"cck-00000\\\"}}}\")\n\n\treq, _ := http.NewRequest(\"\
+          POST\", url, payload)\n\n\treq.Header.Add(\"content-type\", \"application/json\"\
+          )\n\treq.Header.Add(\"Authorization\", \"Basic REPLACE_BASIC_AUTH\")\n\n\
+          \tres, _ := http.DefaultClient.Do(req)\n\n\tdefer res.Body.Close()\n\tbody,\
+          \ _ := ioutil.ReadAll(res.Body)\n\n\tfmt.Println(res)\n\tfmt.Println(string(body))\n\
+          \n}"
       - lang: Python
         source: |-
           import http.client
 
           conn = http.client.HTTPSConnection("api.confluent.cloud")
 
-          payload = "{\"spec\":{\"display_name\":\"flink_compute_pool_0\",\"cloud\":\"AWS\",\"region\":\"us-west-1\",\"max_cfu\":5,\"enable_ai\":false,\"default_pool\":false,\"environment\":{\"id\":\"env-00000\"},\"network\":{\"id\":\"n-00000\",\"environment\":\"string\"}}}"
+          payload = "{\"spec\":{\"display_name\":\"flink_compute_pool_0\",\"cloud\":\"AWS\",\"region\":\"us-west-1\",\"max_cfu\":5,\"enable_ai\":false,\"default_pool\":false,\"environment\":{\"id\":\"env-00000\"},\"network\":{\"id\":\"n-00000\",\"environment\":\"string\"},\"byok\":{\"id\":\"cck-00000\"}}}"
 
           headers = {
               'content-type': "application/json",
@@ -779,7 +801,8 @@ paths:
               enable_ai: false,
               default_pool: false,
               environment: {id: 'env-00000'},
-              network: {id: 'n-00000', environment: 'string'}
+              network: {id: 'n-00000', environment: 'string'},
+              byok: {id: 'cck-00000'}
             }
           }));
           req.end();
@@ -795,7 +818,7 @@ paths:
           headers = curl_slist_append(headers, "Authorization: Basic REPLACE_BASIC_AUTH");
           curl_easy_setopt(hnd, CURLOPT_HTTPHEADER, headers);
 
-          curl_easy_setopt(hnd, CURLOPT_POSTFIELDS, "{\"spec\":{\"display_name\":\"flink_compute_pool_0\",\"cloud\":\"AWS\",\"region\":\"us-west-1\",\"max_cfu\":5,\"enable_ai\":false,\"default_pool\":false,\"environment\":{\"id\":\"env-00000\"},\"network\":{\"id\":\"n-00000\",\"environment\":\"string\"}}}");
+          curl_easy_setopt(hnd, CURLOPT_POSTFIELDS, "{\"spec\":{\"display_name\":\"flink_compute_pool_0\",\"cloud\":\"AWS\",\"region\":\"us-west-1\",\"max_cfu\":5,\"enable_ai\":false,\"default_pool\":false,\"environment\":{\"id\":\"env-00000\"},\"network\":{\"id\":\"n-00000\",\"environment\":\"string\"},\"byok\":{\"id\":\"cck-00000\"}}}");
 
           CURLcode ret = curl_easy_perform(hnd);
       - lang: C#
@@ -804,7 +827,7 @@ paths:
           var request = new RestRequest(Method.POST);
           request.AddHeader("content-type", "application/json");
           request.AddHeader("Authorization", "Basic REPLACE_BASIC_AUTH");
-          request.AddParameter("application/json", "{\"spec\":{\"display_name\":\"flink_compute_pool_0\",\"cloud\":\"AWS\",\"region\":\"us-west-1\",\"max_cfu\":5,\"enable_ai\":false,\"default_pool\":false,\"environment\":{\"id\":\"env-00000\"},\"network\":{\"id\":\"n-00000\",\"environment\":\"string\"}}}", ParameterType.RequestBody);
+          request.AddParameter("application/json", "{\"spec\":{\"display_name\":\"flink_compute_pool_0\",\"cloud\":\"AWS\",\"region\":\"us-west-1\",\"max_cfu\":5,\"enable_ai\":false,\"default_pool\":false,\"environment\":{\"id\":\"env-00000\"},\"network\":{\"id\":\"n-00000\",\"environment\":\"string\"},\"byok\":{\"id\":\"cck-00000\"}}}", ParameterType.RequestBody);
           IRestResponse response = client.Execute(request);
   /fcpm/v2/compute-pools/{id}:
     delete:
@@ -1020,6 +1043,8 @@ paths:
       security:
       - cloud-api-key: []
       - confluent-sts-access-token: []
+      - confluent_auth:
+        - Delete:ComputePool
       summary: Delete a Compute Pool
       tags:
       - Compute Pools (fcpm/v2)
@@ -1167,6 +1192,11 @@ paths:
                             id: n-00000
                             related: https://api.confluent.cloud/networking/v1/networks/n-00000
                             resource_name: https://api.confluent.cloud/organization=9bb441c4-edef-46ac-8a41-c49e44a3fd9a/environment=env-abc123/network=n-00000
+                        byok:
+                          example:
+                            id: cck-00000
+                            related: https://api.confluent.cloud/byok/v1/keys/cck-00000
+                            resource_name: https://api.confluent.cloud/organization=9bb441c4-edef-46ac-8a41-c49e44a3fd9a/key=cck-00000
                       type: object
                   type: object
           description: Compute Pool.
@@ -1356,6 +1386,8 @@ paths:
       security:
       - cloud-api-key: []
       - confluent-sts-access-token: []
+      - confluent_auth:
+        - Describe:ComputePool
       summary: Read a Compute Pool
       tags:
       - Compute Pools (fcpm/v2)
@@ -1512,6 +1544,11 @@ paths:
                             id: n-00000
                             related: https://api.confluent.cloud/networking/v1/networks/n-00000
                             resource_name: https://api.confluent.cloud/organization=9bb441c4-edef-46ac-8a41-c49e44a3fd9a/environment=env-abc123/network=n-00000
+                        byok:
+                          example:
+                            id: cck-00000
+                            related: https://api.confluent.cloud/byok/v1/keys/cck-00000
+                            resource_name: https://api.confluent.cloud/organization=9bb441c4-edef-46ac-8a41-c49e44a3fd9a/key=cck-00000
                       type: object
                   type: object
           description: Compute Pool.
@@ -1754,6 +1791,8 @@ paths:
       security:
       - cloud-api-key: []
       - confluent-sts-access-token: []
+      - confluent_auth:
+        - Alter:ComputePool
       summary: Update a Compute Pool
       tags:
       - Compute Pools (fcpm/v2)
@@ -1764,13 +1803,13 @@ paths:
             --url 'https://api.confluent.cloud/fcpm/v2/compute-pools/{id}' \
             --header 'Authorization: Basic REPLACE_BASIC_AUTH' \
             --header 'content-type: application/json' \
-            --data '{"spec":{"display_name":"flink_compute_pool_0","cloud":"AWS","region":"us-west-1","max_cfu":5,"enable_ai":false,"default_pool":false,"environment":{"id":"env-00000"},"network":{"id":"string","environment":"string"}}}'
+            --data '{"spec":{"display_name":"flink_compute_pool_0","cloud":"AWS","region":"us-west-1","max_cfu":5,"enable_ai":false,"default_pool":false,"environment":{"id":"env-00000"},"network":{"id":"string","environment":"string"},"byok":{"id":"string"}}}'
       - lang: Java
         source: |-
           OkHttpClient client = new OkHttpClient();
 
           MediaType mediaType = MediaType.parse("application/json");
-          RequestBody body = RequestBody.create(mediaType, "{\"spec\":{\"display_name\":\"flink_compute_pool_0\",\"cloud\":\"AWS\",\"region\":\"us-west-1\",\"max_cfu\":5,\"enable_ai\":false,\"default_pool\":false,\"environment\":{\"id\":\"env-00000\"},\"network\":{\"id\":\"string\",\"environment\":\"string\"}}}");
+          RequestBody body = RequestBody.create(mediaType, "{\"spec\":{\"display_name\":\"flink_compute_pool_0\",\"cloud\":\"AWS\",\"region\":\"us-west-1\",\"max_cfu\":5,\"enable_ai\":false,\"default_pool\":false,\"environment\":{\"id\":\"env-00000\"},\"network\":{\"id\":\"string\",\"environment\":\"string\"},\"byok\":{\"id\":\"string\"}}}");
           Request request = new Request.Builder()
             .url("https://api.confluent.cloud/fcpm/v2/compute-pools/{id}")
             .patch(body)
@@ -1786,19 +1825,20 @@ paths:
           :\\\"flink_compute_pool_0\\\",\\\"cloud\\\":\\\"AWS\\\",\\\"region\\\":\\\
           \"us-west-1\\\",\\\"max_cfu\\\":5,\\\"enable_ai\\\":false,\\\"default_pool\\\
           \":false,\\\"environment\\\":{\\\"id\\\":\\\"env-00000\\\"},\\\"network\\\
-          \":{\\\"id\\\":\\\"string\\\",\\\"environment\\\":\\\"string\\\"}}}\")\n\
-          \n\treq, _ := http.NewRequest(\"PATCH\", url, payload)\n\n\treq.Header.Add(\"\
-          content-type\", \"application/json\")\n\treq.Header.Add(\"Authorization\"\
-          , \"Basic REPLACE_BASIC_AUTH\")\n\n\tres, _ := http.DefaultClient.Do(req)\n\
-          \n\tdefer res.Body.Close()\n\tbody, _ := ioutil.ReadAll(res.Body)\n\n\t\
-          fmt.Println(res)\n\tfmt.Println(string(body))\n\n}"
+          \":{\\\"id\\\":\\\"string\\\",\\\"environment\\\":\\\"string\\\"},\\\"byok\\\
+          \":{\\\"id\\\":\\\"string\\\"}}}\")\n\n\treq, _ := http.NewRequest(\"PATCH\"\
+          , url, payload)\n\n\treq.Header.Add(\"content-type\", \"application/json\"\
+          )\n\treq.Header.Add(\"Authorization\", \"Basic REPLACE_BASIC_AUTH\")\n\n\
+          \tres, _ := http.DefaultClient.Do(req)\n\n\tdefer res.Body.Close()\n\tbody,\
+          \ _ := ioutil.ReadAll(res.Body)\n\n\tfmt.Println(res)\n\tfmt.Println(string(body))\n\
+          \n}"
       - lang: Python
         source: |-
           import http.client
 
           conn = http.client.HTTPSConnection("api.confluent.cloud")
 
-          payload = "{\"spec\":{\"display_name\":\"flink_compute_pool_0\",\"cloud\":\"AWS\",\"region\":\"us-west-1\",\"max_cfu\":5,\"enable_ai\":false,\"default_pool\":false,\"environment\":{\"id\":\"env-00000\"},\"network\":{\"id\":\"string\",\"environment\":\"string\"}}}"
+          payload = "{\"spec\":{\"display_name\":\"flink_compute_pool_0\",\"cloud\":\"AWS\",\"region\":\"us-west-1\",\"max_cfu\":5,\"enable_ai\":false,\"default_pool\":false,\"environment\":{\"id\":\"env-00000\"},\"network\":{\"id\":\"string\",\"environment\":\"string\"},\"byok\":{\"id\":\"string\"}}}"
 
           headers = {
               'content-type': "application/json",
@@ -1848,7 +1888,8 @@ paths:
               enable_ai: false,
               default_pool: false,
               environment: {id: 'env-00000'},
-              network: {id: 'string', environment: 'string'}
+              network: {id: 'string', environment: 'string'},
+              byok: {id: 'string'}
             }
           }));
           req.end();
@@ -1864,7 +1905,7 @@ paths:
           headers = curl_slist_append(headers, "Authorization: Basic REPLACE_BASIC_AUTH");
           curl_easy_setopt(hnd, CURLOPT_HTTPHEADER, headers);
 
-          curl_easy_setopt(hnd, CURLOPT_POSTFIELDS, "{\"spec\":{\"display_name\":\"flink_compute_pool_0\",\"cloud\":\"AWS\",\"region\":\"us-west-1\",\"max_cfu\":5,\"enable_ai\":false,\"default_pool\":false,\"environment\":{\"id\":\"env-00000\"},\"network\":{\"id\":\"string\",\"environment\":\"string\"}}}");
+          curl_easy_setopt(hnd, CURLOPT_POSTFIELDS, "{\"spec\":{\"display_name\":\"flink_compute_pool_0\",\"cloud\":\"AWS\",\"region\":\"us-west-1\",\"max_cfu\":5,\"enable_ai\":false,\"default_pool\":false,\"environment\":{\"id\":\"env-00000\"},\"network\":{\"id\":\"string\",\"environment\":\"string\"},\"byok\":{\"id\":\"string\"}}}");
 
           CURLcode ret = curl_easy_perform(hnd);
       - lang: C#
@@ -1873,7 +1914,7 @@ paths:
           var request = new RestRequest(Method.PATCH);
           request.AddHeader("content-type", "application/json");
           request.AddHeader("Authorization", "Basic REPLACE_BASIC_AUTH");
-          request.AddParameter("application/json", "{\"spec\":{\"display_name\":\"flink_compute_pool_0\",\"cloud\":\"AWS\",\"region\":\"us-west-1\",\"max_cfu\":5,\"enable_ai\":false,\"default_pool\":false,\"environment\":{\"id\":\"env-00000\"},\"network\":{\"id\":\"string\",\"environment\":\"string\"}}}", ParameterType.RequestBody);
+          request.AddParameter("application/json", "{\"spec\":{\"display_name\":\"flink_compute_pool_0\",\"cloud\":\"AWS\",\"region\":\"us-west-1\",\"max_cfu\":5,\"enable_ai\":false,\"default_pool\":false,\"environment\":{\"id\":\"env-00000\"},\"network\":{\"id\":\"string\",\"environment\":\"string\"},\"byok\":{\"id\":\"string\"}}}", ParameterType.RequestBody);
           IRestResponse response = client.Execute(request);
   /fcpm/v2/regions:
     get:
@@ -2097,6 +2138,8 @@ paths:
       security:
       - cloud-api-key: []
       - confluent-sts-access-token: []
+      - confluent_auth:
+        - None
       summary: List of Regions
       tags:
       - Regions (fcpm/v2)
@@ -2389,6 +2432,8 @@ paths:
       security:
       - cloud-api-key: []
       - confluent-sts-access-token: []
+      - confluent_auth:
+        - Describe:Organization
       summary: Read an Org Compute Pool Config
       tags:
       - Org Compute Pool Configs (fcpm/v2)
@@ -2738,6 +2783,8 @@ paths:
       security:
       - cloud-api-key: []
       - confluent-sts-access-token: []
+      - confluent_auth:
+        - Alter:Organization
       summary: Update an Org Compute Pool Config
       tags:
       - Org Compute Pool Configs (fcpm/v2)
@@ -3101,7 +3148,7 @@ components:
             that the ID will not be reclaimed and reused after an object is deleted
             ("time"); however, it may collide with IDs for other object `kinds` or
             objects of the same `kind` within a different scope/namespace ("space").
-          example: dlz-f3a90de
+          example: lfcp-f3a90de
           maxLength: 255
           readOnly: true
           type: string
@@ -3368,7 +3415,7 @@ components:
             The flag to indicate whether the Flink compute pool is a default compute pool or not.
             Only one default compute pool per environment and region is allowed.
           type: boolean
-          x-immutable: false
+          x-immutable: true
         environment:
           allOf:
           - $ref: '#/components/schemas/GlobalObjectReference'
@@ -3377,6 +3424,14 @@ components:
           allOf:
           - $ref: '#/components/schemas/EnvScopedObjectReference'
           description: The network to which this belongs.
+          x-immutable: true
+        byok:
+          allOf:
+          - $ref: '#/components/schemas/GlobalObjectReference'
+          description: |
+            The Customer-Controlled Key (CCK) used for BYOK (Bring Your Own Key) encryption of the Flink compute
+            pool. It can only be set when the compute pool is created. BYOK for Flink is available in limited
+            regions.
           x-immutable: true
       type: object
       x-enable-id: true
@@ -3683,13 +3738,6 @@ components:
           - 40
           - 50
           x-immutable: false
-        default_pool:
-          default: false
-          description: |
-            The flag to indicate whether the Flink compute pool is a default compute pool or not.
-            Only one default compute pool per environment and region is allowed.
-          type: boolean
-          x-immutable: false
         environment:
           allOf:
           - $ref: '#/components/schemas/GlobalObjectReference'
@@ -3727,7 +3775,7 @@ components:
             that the ID will not be reclaimed and reused after an object is deleted
             ("time"); however, it may collide with IDs for other object `kinds` or
             objects of the same `kind` within a different scope/namespace ("space").
-          example: dlz-f3a90de
+          example: lfcp-f3a90de
           maxLength: 255
           readOnly: true
           type: string
@@ -3824,4 +3872,18 @@ components:
         clientCredentials:
           scopes: {}
           tokenUrl: https://api.confluent.cloud/sts/v1/oauth2/token
+      type: oauth2
+    confluent_auth:
+      description: RBAC permissions required for this endpoint
+      flows:
+        implicit:
+          authorizationUrl: https://confluent.cloud/oauth
+          scopes:
+            Alter:ComputePool: Alter permission on ComputePool resource type
+            Alter:Organization: Alter permission on Organization resource type
+            CreateFlinkComputePool:Environment: CreateFlinkComputePool permission
+              on Environment resource type
+            Delete:ComputePool: Delete permission on ComputePool resource type
+            Describe:ComputePool: Describe permission on ComputePool resource type
+            Describe:Organization: Describe permission on Organization resource type
       type: oauth2
